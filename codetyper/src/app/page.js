@@ -8,6 +8,7 @@ import ResultsScreen              from "@/components/screens/ResultsScreen";
 import { useStatsRefresh, useTerminal, useNav } from "@/components/ui/LayoutClient";
 import { getNextSnippet } from "@/data/snippets";
 import { computeMetrics } from "@/lib/metrics";
+import { saveSession } from "@/lib/saveSession";
 
 export default function Home() {
   const { data: session } = useSession();
@@ -18,6 +19,7 @@ export default function Home() {
   const [screen,       setScreen]      = useState("menu");
   const [sessionData,  setSessionData] = useState(null);
   const [result,       setResult]      = useState(null);
+  const [save,         setSave]        = useState(null); // { result, ok } del último guardado
   const [showComments, setShowComments]= useState(false);
 
   // Cargar fuentes
@@ -37,33 +39,12 @@ export default function Home() {
     setResult(resultData);
     setScreen("results");
 
-    // Guardar stats si está logueado y no ha saltado demasiado
-    const { cpm, accuracy, tooManySkips } = computeMetrics(resultData);
-    if (session?.user?.id && !tooManySkips) {
-      try {
-        const { snippet, language, typed, totalErrors, startTime, endTime } = resultData;
-        const duration   = Math.round((endTime - startTime) / 1000);
-        const totalChars = typed;
-
-        await fetch("/api/stats", {
-          method:  "POST",
-          headers: { "Content-Type": "application/json" },
-          body:    JSON.stringify({
-            language,
-            snippetId:    snippet.id,
-            snippetTitle: snippet.title,
-            difficulty:   sessionData?.difficulty,
-            cpm, accuracy,
-            errors:     totalErrors,
-            duration,   totalChars,
-          }),
-        });
-
-        // Refrescar el panel lateral
-        await refreshStats();
-      } catch (err) {
-        console.error("Failed to save stats:", err);
-      }
+    // Guardar stats si está logueado y no ha saltado demasiado. Se intenta aunque
+    // la sesión no tenga id: el servidor vuelve a buscar al usuario.
+    if (session?.user && !computeMetrics(resultData).tooManySkips) {
+      const ok = await saveSession(resultData, sessionData?.difficulty);
+      setSave({ result: resultData, ok });
+      if (ok) await refreshStats(); // refrescar el panel lateral
     }
   };
 
@@ -129,6 +110,7 @@ export default function Home() {
       {screen === "results" && result && (
         <ResultsScreen
           result={result}
+          saveFailed={save?.result === result && !save.ok}
           onRepeat={() => setScreen("practice")}
           onMenu={handleMenu}
           onNext={handleNext}

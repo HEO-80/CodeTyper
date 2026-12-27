@@ -218,14 +218,15 @@ export default function LayoutClient({ children }) {
   );
 
   const fetchStats = useCallback(async () => {
-    if (!session?.user?.id) { setStats(null); return; }
+    if (!session?.user) { setStats(null); return; }
     try {
       const res = await fetch("/api/stats");
       if (res.ok) setStats(await res.json());
     } catch (err) {
       console.error("Stats fetch error:", err);
     }
-  }, [session?.user?.id]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session?.user?.email]);
 
   useEffect(() => { fetchStats(); }, [fetchStats]);
 

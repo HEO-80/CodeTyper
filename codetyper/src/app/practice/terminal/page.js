@@ -8,6 +8,7 @@ import { CATEGORIES, getSnippets } from "@/data/snippets";
 import { DIFFICULTIES } from "@/lib/constants";
 import { useNav } from "@/components/ui/LayoutClient";
 import { computeMetrics } from "@/lib/metrics";
+import { saveSession } from "@/lib/saveSession";
 import "./terminal.css";
 
 function TerminalPageInner() {
@@ -28,6 +29,8 @@ function TerminalPageInner() {
   const [finished,           setFinished]           = useState(false);
   const [lastResult,         setLastResult]         = useState(null);
 
+  const [save,               setSave]               = useState(null); // { result, ok } del último guardado
+  const lastSave = lastResult && save?.result === lastResult ? save : null;
   const lastMetrics = lastResult ? computeMetrics(lastResult) : null;
 
   const currentCategory = CATEGORIES[selectedCategory];
@@ -52,29 +55,9 @@ function TerminalPageInner() {
     setLastResult(resultData);
     setActiveSnippet(null); // vuelve al selector, donde se muestra el resultado
 
-    const { cpm, accuracy, tooManySkips } = computeMetrics(resultData);
-    if (session?.user?.id && !tooManySkips) {
-      try {
-        const { snippet, language, typed, totalErrors, startTime, endTime } = resultData;
-        const duration   = Math.round((endTime - startTime) / 1000);
-        const totalChars = typed;
-
-        await fetch("/api/stats", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            language,
-            snippetId:    snippet.id,
-            snippetTitle: snippet.title,
-            difficulty:   selectedDifficulty,
-            cpm, accuracy,
-            errors:   totalErrors,
-            duration, totalChars,
-          }),
-        });
-      } catch (err) {
-        console.error("Failed to save terminal stats:", err);
-      }
+    if (session?.user && !computeMetrics(resultData).tooManySkips) {
+      const ok = await saveSession(resultData, selectedDifficulty);
+      setSave({ result: resultData, ok });
     }
   };
 
@@ -147,7 +130,10 @@ function TerminalPageInner() {
             <span>· Completado con {lastResult.skipped} {lastResult.skipped === 1 ? "salto" : "saltos"}</span>
           )}
           {lastMetrics.tooManySkips && <span>· más del 10 % saltado: sin nota y no se guarda</span>}
-          {session && !lastMetrics.tooManySkips && <span className="tp-result-saved">· guardado ✓</span>}
+          {lastSave?.ok && <span className="tp-result-saved">· guardado ✓</span>}
+          {lastSave && !lastSave.ok && (
+            <span style={{ color: "var(--hl-red)" }}>· no se ha podido guardar en tus estadísticas</span>
+          )}
         </div>
       )}
 

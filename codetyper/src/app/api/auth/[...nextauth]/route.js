@@ -6,6 +6,29 @@ import bcrypt              from "bcryptjs";
 import { connectDB }       from "@/lib/mongodb";
 import User                from "@/lib/models/User";
  
+// Busca al usuario de Google y lo crea si aún no existe.
+async function findOrCreateGoogleUser({ name, email, image }) {
+  const existing = await User.findOne({ email });
+  if (existing) return existing;
+  try {
+    return await User.create({
+      name: name || email.split("@")[0],
+      email,
+      image,
+      provider: "google",
+    });
+  } catch (err) {
+    // Otra petición simultánea lo acaba de crear (email duplicado)
+    if (err?.code === 11000) return User.findOne({ email });
+    throw err;
+  }
+}
+
+// Los tokens antiguos no guardan el proveedor: el id de Google son solo dígitos
+// y el de MongoDB tiene 24 caracteres.
+const isGoogleToken = (token) =>
+  token.provider ? token.provider === "google" : /^\d{1,23}$/.test(token.sub ?? "");
+
 export const authOptions = {
   providers: [
     GoogleProvider({
@@ -46,28 +69,25 @@ export const authOptions = {
       if (account?.provider === "google") {
         try {
           await connectDB();
-          const exists = await User.findOne({ email: user.email });
-          if (!exists) {
-            await User.create({
-              name:     user.name,
-              email:    user.email,
-              image:    user.image,
-              provider: "google",
-            });
-          }
+          await findOrCreateGoogleUser(user);
         } catch (err) {
           console.error("Google signIn DB error:", err);
-          // Permitir login aunque falle el guardado en DB
+          // Permitir login aunque falle el guardado en DB: jwt() lo reintenta
         }
       }
       return true;
     },
  
-    async jwt({ token, user }) {
-      if (user) {
+    async jwt({ token, account }) {
+      if (account) token.provider = account.provider;
+      // Si Mongo falló al iniciar sesión, el token se quedó sin id: se vuelve a
+      // intentar en cada petición hasta conseguirlo.
+      if (token.email && !token.id) {
         try {
           await connectDB();
-          const dbUser = await User.findOne({ email: token.email });
+          const dbUser = isGoogleToken(token)
+            ? await findOrCreateGoogleUser({ name: token.name, email: token.email, image: token.picture })
+            : await User.findOne({ email: token.email });
           if (dbUser) token.id = dbUser._id.toString();
         } catch (err) {
           console.error("JWT DB error:", err);

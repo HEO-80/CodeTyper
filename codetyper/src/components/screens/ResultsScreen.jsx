@@ -6,7 +6,7 @@ import { getNextSnippet } from "@/data/snippets";
 import { computeMetrics } from "@/lib/metrics";
 import "./ResultsScreen.css";
 
-export default function ResultsScreen({ result, onRepeat, onMenu, onNext, hasNext }) {
+export default function ResultsScreen({ result, saveFailed, onRepeat, onMenu, onNext, hasNext }) {
   const { tokens, totalErrors, skipped, startTime, endTime, snippet, language } = result;
 
   const seconds = (endTime - startTime) / 1000;
@@ -92,6 +92,11 @@ export default function ResultsScreen({ result, onRepeat, onMenu, onNext, hasNex
           {skipped > 0 && (
             <p style={styles.skipMsg}>
               Completado con {skipped} {skipped === 1 ? "salto" : "saltos"}
+            </p>
+          )}
+          {saveFailed && (
+            <p role="alert" style={styles.saveError}>
+              No se ha podido guardar esta sesión en tus estadísticas.
             </p>
           )}
           {tooManySkips && (
@@ -188,6 +193,11 @@ const styles = {
   },
   skipMsg: {
     color: "var(--hl-yellow)",
+    fontSize: "14px",
+    margin: "12px 0",
+  },
+  saveError: {
+    color: "var(--hl-red)",
     fontSize: "14px",
     margin: "12px 0",
   },

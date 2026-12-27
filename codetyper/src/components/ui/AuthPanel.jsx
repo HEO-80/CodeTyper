@@ -235,11 +235,15 @@ export default function AuthPanel({ session, stats, open }) {
       <form onSubmit={handleCredentials} className="auth-form">
         {mode === "register" && (
           <input className="auth-input" type="text" placeholder="Name"
+            id="auth-name" name="name" autoComplete="name"
             value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} required />
         )}
         <input className="auth-input" type="email" placeholder="Email"
+          id="auth-email" name="email" autoComplete={mode === "login" ? "username" : "email"}
           value={form.email} onChange={e => setForm(f => ({ ...f, email: e.target.value }))} required />
         <input className="auth-input" type="password" placeholder="Password"
+          id="auth-password" name="password"
+          autoComplete={mode === "login" ? "current-password" : "new-password"}
           value={form.password} onChange={e => setForm(f => ({ ...f, password: e.target.value }))} required />
         {error && <div className="auth-error">{error}</div>}
         <button className="auth-submit" type="submit" disabled={loading}>

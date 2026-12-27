@@ -5,6 +5,7 @@ import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { connectDB } from "@/lib/mongodb";
 import PracticeSession from "@/lib/models/PracticeSession";
 import User from "@/lib/models/User";
+import { validateSession } from "@/lib/validateSession";
 import { updateLangData, calcNextPhaseProgress } from "@/lib/mastery";
 
 // ── POST /api/stats ────────────────────────────────────────────────────────────
@@ -15,18 +16,16 @@ export async function POST(req) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const {
-      language, snippetId, snippetTitle, difficulty,
-      cpm, accuracy, errors, duration, totalChars,
-    } = await req.json();
+    const data = validateSession(await req.json().catch(() => null));
+    if (!data) return NextResponse.json({ error: "Invalid data" }, { status: 400 });
+    const { language, cpm, accuracy, totalChars } = data;
 
     await connectDB();
 
     // 1. Guardar sesión
     await PracticeSession.create({
       userId: session.user.id,
-      language, snippetId, snippetTitle, difficulty,
-      cpm, accuracy, errors, duration, totalChars,
+      ...data,
     });
 
     // 2. Actualizar usuario
@@ -35,7 +34,7 @@ export async function POST(req) {
 
     // Stats globales
     user.totalSessions += 1;
-    user.totalChars += totalChars || 0;
+    user.totalChars += totalChars;
     user.bestCpm = Math.max(user.bestCpm, cpm);
     user.lastActiveAt = new Date();
 
