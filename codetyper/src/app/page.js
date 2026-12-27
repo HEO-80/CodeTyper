@@ -6,7 +6,7 @@ import MenuScreen                 from "@/components/screens/MenuScreen";
 import PracticeScreen             from "@/components/screens/PracticeScreen";
 import ResultsScreen              from "@/components/screens/ResultsScreen";
 import { useStatsRefresh, useTerminal, useNav } from "@/components/ui/LayoutClient";
-import { getNextSnippet } from "@/data/snippets";
+import { getNextSnippet, getSnippetById } from "@/data/snippets";
 import { computeMetrics } from "@/lib/metrics";
 import { saveSession } from "@/lib/saveSession";
 
@@ -21,6 +21,16 @@ export default function Home() {
   const [result,       setResult]      = useState(null);
   const [save,         setSave]        = useState(null); // { result, ok } del último guardado
   const [showComments, setShowComments]= useState(false);
+
+  // Llegada desde /practice/terminal con "editor": abre el mismo snippet
+  useEffect(() => {
+    const params  = new URLSearchParams(window.location.search);
+    const snippet = getSnippetById(params.get("snippetId"));
+    if (!snippet) return;
+    handleStart(snippet, params.get("lang"), params.get("difficulty"));
+    window.history.replaceState(null, "", "/"); // que recargar no lo vuelva a abrir
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleStart = (snippet, language, difficulty) => {
     setSessionData({ snippet, language, difficulty });

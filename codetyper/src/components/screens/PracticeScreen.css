@@ -114,7 +114,8 @@
 }
 
 .practice-line-content {
-  font-size: 16px;
+  font-family: var(--font-code, var(--font-jetbrains)), monospace;
+  font-size: var(--font-size-code, 16px);
   letter-spacing: 0.02em;
   line-height: 28px;
   white-space: normal;
@@ -136,6 +137,10 @@
   z-index: 10;
   animation: blink 1s step-end infinite;
 }
+
+/* Estilo elegido en Ajustes (data-cursor en <html>): por defecto parpadea */
+[data-cursor="line"]  .code-cursor { animation: none; }
+[data-cursor="solid"] .code-cursor { animation: none; width: 100%; opacity: 0.45; }
 
 /* ── Comment tag ─────────────────────────────────────────────────────────── */
 .comment-tag {

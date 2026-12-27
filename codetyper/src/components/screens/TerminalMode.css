@@ -154,7 +154,8 @@
 
 /* ── Line content ────────────────────────────────────────────────────────── */
 .tm-line-content {
-  font-size: 15px;
+  font-family: var(--font-code, var(--font-jetbrains)), monospace;
+  font-size: var(--font-size-code, 16px);
   white-space: pre;
   letter-spacing: 0.02em;
   line-height: 26px;
@@ -189,6 +190,12 @@
   border-radius: 1px;
   animation: tm-blink 1s step-end infinite;
 }
+
+/* Estilo elegido en Ajustes (data-cursor en <html>): por defecto parpadea */
+[data-cursor="line"]  :is(.tm-cursor, .tm-cursor-end) { animation: none; }
+[data-cursor="solid"] :is(.tm-cursor, .tm-cursor-end) { animation: none; opacity: 0.45; }
+[data-cursor="solid"] .tm-cursor     { width: 100%; }
+[data-cursor="solid"] .tm-cursor-end { width: 0.6em; }
 
 /* ── Done line ───────────────────────────────────────────────────────────── */
 .tm-done-line {

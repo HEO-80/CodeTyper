@@ -39,7 +39,7 @@ function decomposeNextKey({ typedWrong, isOnIndent, nextChar }) {
 export function TopBar({
   language, title, cursor, total,
   onBack,
-  showComments, onToggleComments,
+  showComments, onToggleComments, commentsLocked,
   errors, accuracy, elapsed,
   nextChar, isOnIndent, typedWrong,
   extraLeft, extraRight,
@@ -106,7 +106,8 @@ export function TopBar({
           <button
             className={`topbar-toggle${showComments ? " active" : " inactive"}`}
             onClick={onToggleComments}
-            title="Toggle English comments"
+            disabled={commentsLocked}
+            title={commentsLocked ? "No se puede cambiar con el ejercicio empezado" : "Toggle English comments"}
           >
             {showComments ? "// ON" : "// OFF"}
           </button>

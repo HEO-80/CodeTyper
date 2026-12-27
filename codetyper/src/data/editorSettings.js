@@ -3,10 +3,10 @@
 // en cuanto arranca la app, sin esperar a que se abra el panel de Settings).
 
 export const FONTS = [
-  { id: "jetbrains", label: "JetBrains Mono", value: "'JetBrains Mono', monospace" },
-  { id: "fira",      label: "Fira Code",       value: "'Fira Code', monospace" },
-  { id: "cascadia",  label: "Cascadia Code",   value: "'Cascadia Code', monospace" },
-  { id: "ibm",       label: "IBM Plex Mono",   value: "'IBM Plex Mono', monospace" },
+  { id: "jetbrains", label: "JetBrains Mono", value: "var(--font-jetbrains), monospace" },
+  { id: "fira",      label: "Fira Code",       value: "var(--font-fira), monospace" },
+  { id: "cascadia",  label: "Cascadia Code",   value: "var(--font-cascadia), monospace" },
+  { id: "ibm",       label: "IBM Plex Mono",   value: "var(--font-plex), monospace" },
 ];
 
 export const FONT_SIZES = [
@@ -36,7 +36,6 @@ export const DEFAULT_SETTINGS = {
   fontSize:     "md",
   cursorStyle:  "blink",
   accentColor:  "blue",
-  soundEnabled: false,
   showLineNumbers: true,
   smoothScroll: true,
 };
@@ -54,7 +53,7 @@ export function saveSettings(settings) {
   } catch {}
 }
 
-// ─── Aplica fuente / tamaño / acento como variables CSS en :root ─────────────
+// ─── Aplica fuente / tamaño / acento / cursor en :root ─────────────
 export function applyVisualSettings(settings) {
   const font = FONTS.find(f => f.id === settings.font);
   if (font) document.documentElement.style.setProperty("--font-code", font.value);
@@ -62,4 +61,5 @@ export function applyVisualSettings(settings) {
   if (size) document.documentElement.style.setProperty("--font-size-code", size.value);
   const accent = ACCENT_COLORS.find(c => c.id === settings.accentColor);
   if (accent) document.documentElement.style.setProperty("--accent", accent.value);
+  document.documentElement.dataset.cursor = settings.cursorStyle;
 }

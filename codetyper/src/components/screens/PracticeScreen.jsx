@@ -7,7 +7,7 @@ import { ProgressBar, TopBar, BottomBar } from "@/components/ui/SharedComponents
 import { useCodeStructure } from "@/hooks/useCodeStructure";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useSpeech, detectSpeechLanguage } from "@/hooks/useSpeech";
-import { useAudio, useEscapeToExit } from "@/components/ui/LayoutClient";
+import { useAudio, useEscapeToExit, useSettings, useTerminal } from "@/components/ui/LayoutClient";
 import { applyTab, computeMetrics, countMarks, setMark } from "@/lib/metrics";
 import { useTypingKeys } from "@/hooks/useTypingKeys";
 import TerminalMode from "@/components/screens/TerminalMode";
@@ -52,29 +52,29 @@ function injectComments(code, language) {
 }
 
 const LANG_META = {
-  solidity:   { label: "Smart Contract",  icon: "◆", color: "#c792ea" },
-  javascript: { label: "JavaScript",      icon: "⬡", color: "#ffcb6b" },
-  typescript: { label: "TypeScript",      icon: "⬡", color: "#82aaff" },
-  csharp:     { label: ".NET Web API",    icon: "◈", color: "#82aaff" },
-  sql:        { label: "SQL Script",      icon: "▪", color: "#f78c6c" },
-  powershell: { label: "PowerShell",      icon: "▶", color: "#5391FE" },
-  bash:       { label: "Bash Script",     icon: "▶", color: "#4ec994" },
-  python:     { label: "Python",          icon: "⬡", color: "#4ec994" },
-  java:       { label: "Java",            icon: "◆", color: "#f89820" },
-  cloud:      { label: "Cloud Script",    icon: "⬡", color: "#f78c6c" },
-  english:    { label: "Inglés",          icon: "⬡", color: "#4ec994" },
-  french:     { label: "Francés",         icon: "⬡", color: "#82aaff" },
-  german:     { label: "Alemán",          icon: "⬡", color: "#ffcb6b" },
-  italian:    { label: "Italiano",        icon: "⬡", color: "#f78c6c" },
-  portuguese: { label: "Portugués",       icon: "⬡", color: "#4ec994" },
-  romanian:   { label: "Rumano",          icon: "⬡", color: "#c792ea" },
-  japan:      { label: "Japonés",         icon: "⬡", color: "#f89820" },
-  czech:      { label: "Checo",           icon: "⬡", color: "#c792ea" },
-  chinese:    { label: "Chino",           icon: "⬡", color: "#ff5555" },
-  russian:    { label: "Ruso",            icon: "⬡", color: "#82aaff" },
-  greek:      { label: "Griego",          icon: "⬡", color: "#89ddff" },
-  korean:     { label: "Coreano",         icon: "⬡", color: "#ff5555" },
-  ukrainian:  { label: "Ucraniano",       icon: "⬡", color: "#ffcb6b" },
+  solidity:   { label: "Smart Contract",  icon: "◆", color: "var(--hl-purple)" },
+  javascript: { label: "JavaScript",      icon: "⬡", color: "var(--hl-yellow)" },
+  typescript: { label: "TypeScript",      icon: "⬡", color: "var(--hl-blue)" },
+  csharp:     { label: ".NET Web API",    icon: "◈", color: "var(--hl-blue)" },
+  sql:        { label: "SQL Script",      icon: "▪", color: "var(--hl-orange)" },
+  powershell: { label: "PowerShell",      icon: "▶", color: "var(--hl-msblue)" },
+  bash:       { label: "Bash Script",     icon: "▶", color: "var(--hl-green)" },
+  python:     { label: "Python",          icon: "⬡", color: "var(--hl-green)" },
+  java:       { label: "Java",            icon: "◆", color: "var(--hl-amber)" },
+  cloud:      { label: "Cloud Script",    icon: "⬡", color: "var(--hl-orange)" },
+  english:    { label: "Inglés",          icon: "⬡", color: "var(--hl-green)" },
+  french:     { label: "Francés",         icon: "⬡", color: "var(--hl-blue)" },
+  german:     { label: "Alemán",          icon: "⬡", color: "var(--hl-yellow)" },
+  italian:    { label: "Italiano",        icon: "⬡", color: "var(--hl-orange)" },
+  portuguese: { label: "Portugués",       icon: "⬡", color: "var(--hl-green)" },
+  romanian:   { label: "Rumano",          icon: "⬡", color: "var(--hl-purple)" },
+  japan:      { label: "Japonés",         icon: "⬡", color: "var(--hl-amber)" },
+  czech:      { label: "Checo",           icon: "⬡", color: "var(--hl-purple)" },
+  chinese:    { label: "Chino",           icon: "⬡", color: "var(--hl-red)" },
+  russian:    { label: "Ruso",            icon: "⬡", color: "var(--hl-blue)" },
+  greek:      { label: "Griego",          icon: "⬡", color: "var(--hl-cyan)" },
+  korean:     { label: "Coreano",         icon: "⬡", color: "var(--hl-red)" },
+  ukrainian:  { label: "Ucraniano",       icon: "⬡", color: "var(--hl-yellow)" },
 };
 
 // ─── Letras acentuadas alcanzables desde un teclado español ───────────────────
@@ -138,7 +138,9 @@ export default function PracticeScreen({
     return window.localStorage.getItem("ct_transOpen") === "true";
   });
   const [translation, setTranslation] = useState(null);
-  const [showLineNumbers, setShowLineNumbers] = useState(true);
+  const { settings, updateSettings } = useSettings();
+  const { showLineNumbers, smoothScroll } = settings;
+  const { setModeHandler } = useTerminal();
   const lastSpokenLine = useRef(-1);
   const speakTimeoutRef = useRef(null);
   const tokensRef = useRef(tokens);
@@ -164,7 +166,7 @@ export default function PracticeScreen({
   const panelWidth = panelMode === "keyboard" ? 320 : 280;
   const rawCode = showComments ? injectComments(snippet.code, language) : snippet.code;
   const { structure, activeIndex } = useCodeStructure(rawCode, language, cursor);
-  const meta = LANG_META[language] || { label: language, icon: "◉", color: "#82aaff" };
+  const meta = LANG_META[language] || { label: language, icon: "◉", color: "var(--hl-blue)" };
 
   // ─── Inicializar snippet ──────────────────────────────────────────────────
   useEffect(() => {
@@ -255,6 +257,15 @@ export default function PracticeScreen({
 
   useEscapeToExit(onBack);
 
+  // ─── "mode editor" / "mode terminal" desde la terminal flotante ──────────
+  useEffect(() => {
+    setModeHandler(setMode);
+    return () => setModeHandler(null);
+  }, [setModeHandler]);
+
+  // El modo terminal escribe el mismo texto que el editor, comentarios incluidos
+  const terminalSnippet = useMemo(() => ({ ...snippet, code: rawCode }), [snippet, rawCode]);
+
   // Cursor centering — se mide la posición real del cursor en el DOM en vez
   // de asumir una altura fija por línea, porque ahora las líneas largas
   // envuelven (ver .practice-line-content) y pueden ocupar varias filas.
@@ -267,8 +278,8 @@ export default function PracticeScreen({
     const cursorRect = cursorEl.getBoundingClientRect();
     const cursorOffsetTop = cursorRect.top - areaRect.top + area.scrollTop;
     const targetScrollTop = cursorOffsetTop - area.clientHeight / 2 + cursorRect.height / 2;
-    area.scrollTo({ top: Math.max(0, targetScrollTop), behavior: "smooth" });
-  }, [cursor]);
+    area.scrollTo({ top: Math.max(0, targetScrollTop), behavior: smoothScroll ? "smooth" : "auto" });
+  }, [cursor, smoothScroll]);
 
   // Recibe las marcas ya actualizadas para que la última tecla también cuente.
   const finish = useCallback((finalMarks) => {
@@ -352,7 +363,7 @@ export default function PracticeScreen({
           const isCursor = idx === cursor;
           const isError = errors.has(idx);
           const color = isTyped
-            ? isError ? "#ff5555" : isCommentLine ? "#4ec994" : getTokenColor(type)
+            ? isError ? "var(--hl-red)" : isCommentLine ? "var(--hl-green)" : getTokenColor(type)
             : isCommentLine ? "var(--c-cm-dim)" : "var(--c-un)";
           return (
             <span key={idx} style={{ position: "relative", display: "inline-block" }}>
@@ -362,7 +373,7 @@ export default function PracticeScreen({
                 fontWeight: isTyped && type === "keyword" ? "500" : "300",
                 fontStyle: isCommentLine ? "italic" : "normal",
                 transition: "color 0.04s",
-                ...(isError ? { textDecoration: "underline", textDecorationColor: "#ff5555" } : {}),
+                ...(isError ? { textDecoration: "underline", textDecorationColor: "var(--hl-red)" } : {}),
               }}>
                 {char === " " ? " " : char}
               </span>
@@ -403,11 +414,11 @@ export default function PracticeScreen({
         title={dictado ? "Desactivar dictado" : "Activar dictado — te lee cada línea antes de escribirla"}
         style={{
           padding: "4px 10px",
-          border: `1px solid ${dictado ? "#4ec994" : "var(--bd3)"}`,
+          border: `1px solid ${dictado ? "var(--hl-green)" : "var(--bd3)"}`,
           borderRadius: "4px",
           cursor: "pointer",
-          background: dictado ? "#4ec99415" : "transparent",
-          color: dictado ? "#4ec994" : "var(--tx3)",
+          background: dictado ? "color-mix(in srgb, var(--hl-green) 8%, transparent)" : "transparent",
+          color: dictado ? "var(--hl-green)" : "var(--tx3)",
           fontSize: "11px",
           fontFamily: "var(--font-jetbrains), monospace",
           letterSpacing: "0.06em",
@@ -461,16 +472,18 @@ export default function PracticeScreen({
   if (mode === "terminal") {
     return (
       <div className="practice-root">
-        <TopBar
-          language={language} title={snippet.title}
-          cursor={0} total={0} onBack={onBack}
-          showComments={showComments} onToggleComments={onToggleComments}
-          onNext={onNext} hasNext={hasNext}
-          extraRight={<ModeToggle current="terminal" />}
-        />
-        <ProgressBar value={0} max={0} />
         <TerminalMode
-          snippet={snippet} language={language}
+          renderHeader={({ started, ...stats }) => (
+            <TopBar
+              language={language} title={snippet.title} onBack={onBack}
+              showComments={showComments} onToggleComments={onToggleComments}
+              commentsLocked={started || startTime !== null}
+              onNext={onNext} hasNext={hasNext}
+              extraRight={<ModeToggle current="terminal" />}
+              {...stats}
+            />
+          )}
+          snippet={terminalSnippet} language={language}
           showComments={showComments} embedded={true}
           onFinish={(result) => { setMode("editor"); onFinish(result); }}
           onBack={() => setMode("editor")}
@@ -489,6 +502,7 @@ export default function PracticeScreen({
         language={language} title={snippet.title}
         cursor={cursor} total={tokens.length} onBack={onBack}
         showComments={showComments} onToggleComments={onToggleComments}
+        commentsLocked={startTime !== null}
         errors={totalErrors} accuracy={accuracy} elapsed={elapsed}
         nextChar={currentToken?.char} isOnIndent={isOnIndent}
         onNext={onNext} hasNext={hasNext}
@@ -514,7 +528,7 @@ export default function PracticeScreen({
                   padding: "4px 10px",
                   border: `1px solid ${panelMode === "structure" ? meta.color : "var(--bd3)"}`,
                   borderRadius: "4px", cursor: "pointer",
-                  background: panelMode === "structure" ? `${meta.color}15` : "transparent",
+                  background: panelMode === "structure" ? `color-mix(in srgb, ${meta.color} 8%, transparent)` : "transparent",
                   color: panelMode === "structure" ? meta.color : "var(--tx3)",
                   fontSize: "11px", fontFamily: "var(--font-jetbrains), monospace",
                   letterSpacing: "0.06em", transition: "all 0.15s",
@@ -525,24 +539,24 @@ export default function PracticeScreen({
                 onClick={() => setPanelMode(m => m === "keyboard" ? null : "keyboard")}
                 style={{
                   padding: "4px 10px",
-                  border: `1px solid ${panelMode === "keyboard" ? "#c792ea" : "var(--bd3)"}`,
+                  border: `1px solid ${panelMode === "keyboard" ? "var(--hl-purple)" : "var(--bd3)"}`,
                   borderRadius: "4px", cursor: "pointer",
-                  background: panelMode === "keyboard" ? "#c792ea15" : "transparent",
-                  color: panelMode === "keyboard" ? "#c792ea" : "var(--tx3)",
+                  background: panelMode === "keyboard" ? "color-mix(in srgb, var(--hl-purple) 8%, transparent)" : "transparent",
+                  color: panelMode === "keyboard" ? "var(--hl-purple)" : "var(--tx3)",
                   fontSize: "11px", fontFamily: "var(--font-jetbrains), monospace",
                   letterSpacing: "0.06em", transition: "all 0.15s",
                 }}
               >⌨ KBD</button>
               <button
                 className={`subnav-toggle-btn subnav-toggle-btn--linenum${showLineNumbers ? " is-active" : ""}`}
-                onClick={() => setShowLineNumbers(v => !v)}
+                onClick={() => updateSettings({ showLineNumbers: !showLineNumbers })}
                 title="Mostrar/ocultar números de línea"
                 style={{
                   padding: "4px 10px",
-                  border: `1px solid ${showLineNumbers ? "#89ddff" : "var(--bd3)"}`,
+                  border: `1px solid ${showLineNumbers ? "var(--hl-cyan)" : "var(--bd3)"}`,
                   borderRadius: "4px", cursor: "pointer",
-                  background: showLineNumbers ? "#89ddff15" : "transparent",
-                  color: showLineNumbers ? "#89ddff" : "var(--tx3)",
+                  background: showLineNumbers ? "color-mix(in srgb, var(--hl-cyan) 8%, transparent)" : "transparent",
+                  color: showLineNumbers ? "var(--hl-cyan)" : "var(--tx3)",
                   fontSize: "11px", fontFamily: "var(--font-jetbrains), monospace",
                   letterSpacing: "0.06em", transition: "all 0.15s",
                 }}
@@ -576,7 +590,7 @@ export default function PracticeScreen({
                     <div
                       key={i}
                       className={`trans-card${isActive ? " is-active" : ""}${isDone ? " is-done" : ""}`}
-                      style={isActive ? { borderColor: meta.color, background: `${meta.color}14` } : undefined}
+                      style={isActive ? { borderColor: meta.color, background: `color-mix(in srgb, ${meta.color} 8%, transparent)` } : undefined}
                     >
                       <span className="trans-card__num">{isDone ? "✓" : i + 1}</span>
                       <span className="trans-card__text">
@@ -654,7 +668,7 @@ export default function PracticeScreen({
             <div className="practice-panel-progress-track">
               <div
                 className="practice-panel-progress-fill"
-                style={{ width: `${progress}%`, background: `linear-gradient(90deg, ${meta.color}, #82aaff)` }}
+                style={{ width: `${progress}%`, background: `linear-gradient(90deg, ${meta.color}, var(--hl-blue))` }}
               />
             </div>
 
@@ -678,7 +692,7 @@ export default function PracticeScreen({
                   <div key={sec.id} style={{
                     display: "flex", alignItems: "center",
                     padding: "2px 8px", borderRadius: "4px", margin: "0 4px",
-                    background: isActive ? `${sec.color}12` : "transparent",
+                    background: isActive ? `color-mix(in srgb, ${sec.color} 7%, transparent)` : "transparent",
                     transition: "background 0.2s",
                     animation: isActive ? "slide-in 0.2s ease" : "none",
                   }}>
@@ -692,7 +706,7 @@ export default function PracticeScreen({
                       border: `1px solid ${nodeColor}`,
                       background: isActive ? sec.color : isDone ? "var(--bg4)" : "transparent",
                       flexShrink: 0, marginRight: "6px",
-                      boxShadow: isActive ? `0 0 5px ${sec.color}90` : "none",
+                      boxShadow: isActive ? `0 0 5px color-mix(in srgb, ${sec.color} 56%, transparent)` : "none",
                       animation: isActive ? "pulse-node 1.5s ease-in-out infinite" : "none",
                       transition: "all 0.2s",
                     }} />
@@ -703,7 +717,7 @@ export default function PracticeScreen({
                       </div>
                       {sec.sublabel && <div style={{ fontSize: "10px", color: "var(--tx8)" }}>{sec.sublabel}</div>}
                     </div>
-                    {isDone && <span style={{ color: "#4ec994", fontSize: "11px", flexShrink: 0, marginLeft: "4px" }}>✓</span>}
+                    {isDone && <span style={{ color: "var(--hl-green)", fontSize: "11px", flexShrink: 0, marginLeft: "4px" }}>✓</span>}
                     {isActive && (
                       <span style={{ fontSize: "10px", color: sec.color, border: `1px solid ${sec.color}`, borderRadius: "3px", padding: "1px 4px", flexShrink: 0, marginLeft: "4px", letterSpacing: "0.04em" }}>
                         here

@@ -1,10 +1,25 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback } from "react";
+import { CATEGORIES, SNIPPETS, getSnippets } from "@/data/snippets";
 import "./CodeTyperTerminal.css";
 
-const LANGUAGES    = ["javascript", "typescript", "python", "sql", "solidity", "java", "csharp", "english", "mindset"];
-const DIFFICULTIES = ["beginner", "intermediate", "advanced"];
+// Mismo catálogo que el menú
+const LANGUAGES    = Object.values(CATEGORIES).flatMap((c) => c.languages);
+const levelsOf     = (lang) => Object.keys(SNIPPETS[lang]);
+// Coincidencia exacta antes que por prefijo: "cd java" no debe dar javascript
+const matchOption  = (options, text) => options.find((o) => o === text) ?? options.find((o) => o.startsWith(text));
+
+// Busca un snippet por id en todo el catálogo
+function findSnippet(id) {
+  for (const lang of LANGUAGES) {
+    for (const difficulty of levelsOf(lang)) {
+      const snippet = getSnippets(lang, difficulty).find((s) => s.id === id);
+      if (snippet) return { snippet, lang, difficulty };
+    }
+  }
+  return null;
+}
 const THEMES       = ["hacker", "cyber-yellow", "cyber-cyan"];
 const CURSOR_MODES = ["block", "line", "under"];
 
@@ -18,8 +33,9 @@ const HELP_TEXT = `
   ls                → list available languages
   cd <language>     → select a language
   difficulty <lvl>  → set difficulty [beginner|intermediate|advanced]
+                      languages use [a1|a2|b1|b2|c1|c2|exam]
   snippets          → list snippets for current selection
-  run <id>          → launch snippet by id (e.g. run js-beg-001)
+  run <id>          → launch snippet by id (e.g. run js-beg-var-001)
   start             → launch first snippet of current selection
 
   theme <name>      → change theme [hacker|cyber-yellow|cyber-cyan]
@@ -32,7 +48,7 @@ const HELP_TEXT = `
   exit              → close this terminal
 `;
 
-function parseCommand(input) {
+function parseCommand(input, currentLang) {
   const parts = input.trim().split(/\s+/);
   const cmd   = parts[0]?.toLowerCase();
   const args  = parts.slice(1);
@@ -51,15 +67,16 @@ function parseCommand(input) {
     case "cd": {
       const lang = args[0]?.toLowerCase();
       if (!lang) return { type: "error", msg: "Usage: cd <language>" };
-      const match = LANGUAGES.find((l) => l.startsWith(lang));
+      const match = matchOption(LANGUAGES, lang);
       if (!match) return { type: "error", msg: `Language not found: "${lang}". Try: ls` };
       return { type: "cd", lang: match };
     }
     case "difficulty": {
       const lvl = args[0]?.toLowerCase();
-      if (!lvl) return { type: "error", msg: "Usage: difficulty <beginner|intermediate|advanced>" };
-      const match = DIFFICULTIES.find((d) => d.startsWith(lvl));
-      if (!match) return { type: "error", msg: `Unknown difficulty: "${lvl}"` };
+      const levels = levelsOf(currentLang);
+      if (!lvl) return { type: "error", msg: `Usage: difficulty <${levels.join("|")}>` };
+      const match = matchOption(levels, lvl);
+      if (!match) return { type: "error", msg: `Unknown difficulty: "${lvl}". Options: ${levels.join(", ")}` };
       return { type: "difficulty", level: match };
     }
     case "run": {
@@ -94,7 +111,7 @@ function parseCommand(input) {
 
 // ── Main component ────────────────────────────────────────────────────────────
 export default function CodeTyperTerminal({
-  open, onClose, onLaunchSnippet, onSetMode, snippetsData,
+  open, onClose, onLaunchSnippet, onSetMode,
 }) {
   const [history,    setHistory]    = useState([]);
   const [input,      setInput]      = useState("");
@@ -187,7 +204,7 @@ export default function CodeTyperTerminal({
     setCmdIndex(-1);
     pushLine({ type: "prompt", input: raw });
 
-    const result = parseCommand(raw);
+    const result = parseCommand(raw, session.lang);
 
     switch (result.type) {
       case "help":      pushLine({ type: "help" }); break;
@@ -208,13 +225,18 @@ export default function CodeTyperTerminal({
           ...LANGUAGES.map((l) => ({ type: "item", text: l, active: l === session.lang })),
         ]); break;
       case "cd":
-        setSession((s) => ({ ...s, lang: result.lang }));
-        pushLine({ type: "success", text: `Switched to: ${result.lang}` }); break;
+      {
+        // Programación e idiomas tienen niveles distintos: si no vale, el primero
+        const levels = levelsOf(result.lang);
+        const difficulty = levels.includes(session.difficulty) ? session.difficulty : levels[0];
+        setSession((s) => ({ ...s, lang: result.lang, difficulty }));
+        pushLine({ type: "success", text: `Switched to: ${result.lang} / ${difficulty}` }); break;
+      }
       case "difficulty":
         setSession((s) => ({ ...s, difficulty: result.level }));
         pushLine({ type: "success", text: `Difficulty set to: ${result.level}` }); break;
       case "snippets": {
-        const snips = snippetsData?.[session.lang]?.[session.difficulty] || [];
+        const snips = getSnippets(session.lang, session.difficulty);
         if (!snips.length) {
           pushLine({ type: "warn", text: `No snippets for ${session.lang}/${session.difficulty}` });
         } else {
@@ -225,18 +247,17 @@ export default function CodeTyperTerminal({
         } break;
       }
       case "run": {
-        const snips = snippetsData?.[session.lang]?.[session.difficulty] || [];
-        const found = snips.find((s) => s.id === result.id);
+        const found = findSnippet(result.id);
         if (!found) {
           pushLine({ type: "error", text: `Snippet not found: "${result.id}"` });
         } else {
-          pushLine({ type: "success", text: `Launching: ${found.title}` });
-          setTimeout(() => onLaunchSnippet?.(found, session.lang, session.difficulty), 300);
+          pushLine({ type: "success", text: `Launching: ${found.snippet.title}` });
+          setTimeout(() => onLaunchSnippet?.(found.snippet, found.lang, found.difficulty), 300);
           onClose?.();
         } break;
       }
       case "start": {
-        const snips = snippetsData?.[session.lang]?.[session.difficulty] || [];
+        const snips = getSnippets(session.lang, session.difficulty);
         if (!snips.length) {
           pushLine({ type: "warn", text: "No snippets available. Try: cd <language> + difficulty <level>" });
         } else {
@@ -255,7 +276,7 @@ export default function CodeTyperTerminal({
           { type: "info", text: `Difficulty: ${session.difficulty}` },
           { type: "info", text: `Theme:      ${theme}` },
           { type: "info", text: `Cursor:     ${cursorMode}` },
-          { type: "info", text: `Snippets:   ${snippetsData?.[session.lang]?.[session.difficulty]?.length || 0} available` },
+          { type: "info", text: `Snippets:   ${getSnippets(session.lang, session.difficulty).length} available` },
         ]); break;
       case "theme":
         setTheme(result.theme);
@@ -269,7 +290,7 @@ export default function CodeTyperTerminal({
       default: break;
     }
     setInput("");
-  }, [input, session, theme, cursorMode, snippetsData, pushLine, onLaunchSnippet, onSetMode, onClose]);
+  }, [input, session, theme, cursorMode, pushLine, onLaunchSnippet, onSetMode, onClose]);
 
   const handleKeyDown = useCallback((e) => {
     if (e.key === "Enter") { e.preventDefault(); handleSubmit(); }
@@ -287,10 +308,10 @@ export default function CodeTyperTerminal({
       e.preventDefault();
       const parts = input.trim().split(/\s+/);
       if (parts[0] === "cd" && parts.length === 2) {
-        const match = LANGUAGES.find((l) => l.startsWith(parts[1]));
+        const match = matchOption(LANGUAGES, parts[1]);
         if (match) setInput(`cd ${match}`);
       } else if (parts[0] === "difficulty" && parts.length === 2) {
-        const match = DIFFICULTIES.find((d) => d.startsWith(parts[1]));
+        const match = matchOption(levelsOf(session.lang), parts[1]);
         if (match) setInput(`difficulty ${match}`);
       } else if (parts[0] === "theme" && parts.length === 2) {
         const match = THEMES.find((t) => t.startsWith(parts[1]));
@@ -305,7 +326,7 @@ export default function CodeTyperTerminal({
         if (match) setInput(match);
       }
     }
-  }, [handleSubmit, cmdHistory, cmdIndex, input, onClose]);
+  }, [handleSubmit, cmdHistory, cmdIndex, input, session.lang, onClose]);
 
   if (!open) return null;
 

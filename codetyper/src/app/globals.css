@@ -602,3 +602,44 @@ body {
   box-shadow: var(--ctd-shadow-save);
 }
 [data-theme="dark"] .settings-save-btn.saved { background: var(--ctd-green); }
+
+/* ── Light mode: contraste en la pantalla de ejercicio ─────────────────────
+   Mismos tonos que el resto del tema claro, oscurecidos hasta 4,5:1 sobre el
+   fondo más oscuro de esta pantalla (--ct-bg-chrome). Solo afecta al ejercicio
+   y a la barra superior. ── */
+[data-theme="light"] :is(.practice-root, .tm-root, .navbar) {
+  --hl-blue:   #1649ba;
+  --hl-purple: #6815dc;
+  --hl-yellow: #6d4d00;
+  --hl-orange: #8b381c;
+  --hl-green:  #185e3c;
+  --hl-red:    #982d22;
+  --hl-msblue: #29528e;
+  --hl-cyan:   #005785;
+  --hl-amber:  #784700;
+
+  --ct-blue:   #104abc;
+  --ct-green:  #0d5f31;
+  --ct-amber:  #714a11;
+  --ct-purple: #5a27d8;
+  --ct-rose:   #952659;
+
+  /* Estas variables se resuelven en :root, hay que repetirlas para que tomen
+     los tonos de arriba */
+  --c-kw:  var(--hl-purple);
+  --c-str: var(--hl-orange);
+  --c-id:  var(--hl-blue);
+  --c-cls: var(--hl-yellow);
+  --c-tp:  var(--hl-cyan);
+  --c-un:  #536577;
+  --c-cm-dim: #3d654a;
+
+  --ct-text-faint: #4e535a;
+  --ct-text-label: #454b54;
+  --tx4: #495362;
+  --tx5: #495362;
+}
+[data-theme="light"] .practice-root .footer-stat__label { color: var(--ct-text-faint); }
+[data-theme="light"] .practice-root .trans-card.is-done { opacity: 1; }
+[data-theme="light"] .practice-root .kbd-key:not(.is-target) :is(.kbd-key__shift, .kbd-key__alt) { color: var(--ct-text-faint); }
+[data-theme="light"] :is(.tm-prompt, .navbar-link-icon) { opacity: 1; }

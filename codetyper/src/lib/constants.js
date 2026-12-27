@@ -81,6 +81,7 @@ export const KEYWORDS = {
 
 // ─── DIFFICULTY LEVELS ────────────────────────────────────────────────────────
 export const DIFFICULTIES = ["beginner", "intermediate", "advanced"];
+export const LANGUAGE_LEVELS = ["a1", "a2", "b1", "b2", "c1", "c2", "exam"];
 
 // ─── LANGUAGE DISPLAY NAMES ───────────────────────────────────────────────────
 export const LANGUAGE_LABELS = {

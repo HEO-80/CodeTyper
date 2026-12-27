@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { CATEGORIES, getSnippets } from "@/data/snippets";
-import { DIFFICULTIES } from "@/lib/constants";
+import { DIFFICULTIES, LANGUAGE_LEVELS } from "@/lib/constants";
 import LanguageSelector from "@/components/ui/LanguageSelector";
 import SnippetCard      from "@/components/ui/SnippetCard";
 import CustomTextModal  from "@/components/screens/CustomTextModal";
@@ -76,7 +76,7 @@ export default function MenuScreen({
 
   const currentCategory = CATEGORIES[selectedCategory];
   const difficulties = selectedCategory === "languages"
-  ? ["a1", "a2", "b1", "b2", "c1", "c2", "exam"]
+  ? LANGUAGE_LEVELS
   : DIFFICULTIES;
   const snippets        = getSnippets(selectedLang, selectedDifficulty);
 

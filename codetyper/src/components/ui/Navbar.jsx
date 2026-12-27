@@ -115,9 +115,9 @@ export default function Navbar({ onToggleAuth, authOpen, onOpenSettings, onOpenA
           <span className="navbar-audio-mini-label">música</span>
           <button
             className="navbar-audio-mini-btn"
-            onClick={() => audio.update({ musicEnabled: !audio.musicEnabled })}
-            title={audio.musicEnabled ? "Pausar música" : "Reproducir música"}
-          >{audio.musicEnabled ? "⏸" : "▶"}</button>
+            onClick={() => audio.setTrackEnabled("music", !audio.playing.music)}
+            title={audio.playing.music ? "Pausar música" : "Reproducir música"}
+          >{audio.playing.music ? "⏸" : "▶"}</button>
           <button
             className="navbar-audio-mini-btn"
             onClick={() => audio.randomize("music")}
@@ -137,9 +137,9 @@ export default function Navbar({ onToggleAuth, authOpen, onOpenSettings, onOpenA
           <span className="navbar-audio-mini-label">ambient</span>
           <button
             className="navbar-audio-mini-btn"
-            onClick={() => audio.update({ ambientEnabled: !audio.ambientEnabled })}
-            title={audio.ambientEnabled ? "Detener ambiente" : "Reproducir ambiente"}
-          >{audio.ambientEnabled ? "⏹" : "▶"}</button>
+            onClick={() => audio.setTrackEnabled("ambient", !audio.playing.ambient)}
+            title={audio.playing.ambient ? "Detener ambiente" : "Reproducir ambiente"}
+          >{audio.playing.ambient ? "⏹" : "▶"}</button>
           <input
             type="range" min="0" max="100"
             value={audio.ambientVolume}

@@ -1,32 +1,25 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useTheme } from "@/components/ui/LayoutClient";
+import { useState } from "react";
+import { useAudio, useSettings, useTheme } from "@/components/ui/LayoutClient";
 import {
   FONTS, FONT_SIZES, CURSOR_STYLES, ACCENT_COLORS,
-  DEFAULT_SETTINGS, loadSettings, saveSettings, applyVisualSettings,
+  DEFAULT_SETTINGS,
 } from "@/data/editorSettings";
 import "./SettingsScreen.css";
 
 export default function SettingsScreen({ onClose }) {
   const { isDark, toggleTheme } = useTheme();
 
-  const [settings, setSettings] = useState(() => ({
-    ...DEFAULT_SETTINGS,
-    ...loadSettings(),
-  }));
+  const { settings, updateSettings } = useSettings();
+  const audio = useAudio();
 
   const [saved, setSaved] = useState(false);
 
   // Cada cambio se guarda y se aplica al momento — no hace falta pulsar
   // "Guardar cambios" para que sobreviva a cerrar el panel o recargar.
-  useEffect(() => {
-    saveSettings(settings);
-    applyVisualSettings(settings);
-  }, [settings]);
-
   const update = (key, value) => {
-    setSettings(prev => ({ ...prev, [key]: value }));
+    updateSettings({ [key]: value });
     setSaved(false);
   };
 
@@ -36,7 +29,8 @@ export default function SettingsScreen({ onClose }) {
   };
 
   const handleReset = () => {
-    setSettings({ ...DEFAULT_SETTINGS });
+    updateSettings(DEFAULT_SETTINGS);
+    audio.update({ keyboardEnabled: false });
     setSaved(false);
   };
 
@@ -213,14 +207,14 @@ export default function SettingsScreen({ onClose }) {
               </div>
               <div className="settings-options">
                 <button
-                  className={`settings-opt-btn${settings.soundEnabled ? " active" : ""}`}
+                  className={`settings-opt-btn${audio.keyboardEnabled ? " active" : ""}`}
                   data-variant="on"
-                  onClick={() => update("soundEnabled", true)}
+                  onClick={() => audio.update({ keyboardEnabled: true })}
                 >ON</button>
                 <button
-                  className={`settings-opt-btn${!settings.soundEnabled ? " active" : ""}`}
+                  className={`settings-opt-btn${!audio.keyboardEnabled ? " active" : ""}`}
                   data-variant="off"
-                  onClick={() => update("soundEnabled", false)}
+                  onClick={() => audio.update({ keyboardEnabled: false })}
                 >OFF</button>
               </div>
             </div>

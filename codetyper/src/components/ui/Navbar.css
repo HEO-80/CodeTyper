@@ -414,3 +414,15 @@
   box-shadow: var(--ctd-shadow-seg);
 }
 [data-theme="dark"] .navbar-audio-mini-slider { background: var(--ctd-border-seg); }
+
+/* ── Portátiles: que la barra quepa entera sin desbordar ─────────────────── */
+@media (max-width: 1720px) {
+  .navbar-inner { gap: 8px; }
+  .navbar-hint-label { display: none; }
+  .navbar-audio-mini-slider { width: 40px; }
+  [data-theme="light"] .navbar-links { gap: 6px; }
+  [data-theme="light"] :is(.navbar-link, .navbar-instructions-btn, .navbar-back-btn, .navbar-kbd-toggle) { padding: 0 10px; }
+}
+@media (max-width: 1360px) {
+  .navbar-hint, .navbar-audio-mini-label, .navbar-audio-mini-slider { display: none; }
+}

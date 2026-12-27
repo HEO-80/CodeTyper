@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { tokenize, getTokenColor } from "@/lib/tokenizer";
 import { applyTab, computeMetrics, countMarks, setMark } from "@/lib/metrics";
-import { useEscapeToExit } from "@/components/ui/LayoutClient";
+import { useAudio, useEscapeToExit, useSettings } from "@/components/ui/LayoutClient";
 import { useTypingKeys } from "@/hooks/useTypingKeys";
 import "./TerminalMode.css";
 
@@ -33,6 +33,7 @@ export default function TerminalMode({
   onBack,
   onToggleComments,
   onSwitchMode,
+  renderHeader,       // barra superior, con las métricas en vivo
   embedded = false,   // ← true when mounted inside PracticeScreen
 }) {
   const [tokens,      setTokens]      = useState([]);
@@ -53,6 +54,9 @@ export default function TerminalMode({
 
   // Embebida en PracticeScreen, es esa pantalla la que gestiona Escape
   useEscapeToExit(embedded ? null : onBack);
+
+  const audio = useAudio();
+  const { smoothScroll } = useSettings().settings;
 
   const prompt = PROMPTS[language] || ">";
 
@@ -81,8 +85,8 @@ export default function TerminalMode({
   }, [startTime]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [lines, cursor]);
+    bottomRef.current?.scrollIntoView({ behavior: smoothScroll ? "smooth" : "auto" });
+  }, [lines, cursor, smoothScroll]);
 
   // Si se sale justo tras la última tecla, no dar el ejercicio por terminado
   useEffect(() => () => clearTimeout(finishRef.current), []);
@@ -100,8 +104,10 @@ export default function TerminalMode({
   }, [snippet, language, tokens, totalErrors, startTime, onFinish]);
 
   const handleKey = useCallback((key, e) => {
-    if (SCROLL_KEYS.includes(key)) e.preventDefault();
+    // Enter también: si el foco sigue en un botón de la barra, lo pulsaría
+    if (key === "Enter" || SCROLL_KEYS.includes(key)) e.preventDefault();
     if (IGNORE_KEYS.includes(key)) return;
+    audio?.playKeyClick?.();
 
     const expected = tokens[cursor];
     if (!expected) {
@@ -149,7 +155,7 @@ export default function TerminalMode({
       setErrors((prev) => new Set(prev).add(cursor));
       setWrongChar(typedChar);
     }
-  }, [tokens, cursor, marks, wrongChar, startTime, finish]);
+  }, [tokens, cursor, marks, wrongChar, startTime, finish, audio]);
 
   useTypingKeys(handleKey);
 
@@ -183,6 +189,14 @@ export default function TerminalMode({
   const progress = tokens.length > 0 ? Math.round((cursor / tokens.length) * 100) : 0;
 
   return (
+    <>
+    {renderHeader?.({
+      cursor, total: tokens.length, errors: totalErrors, accuracy, elapsed,
+      nextChar: tokens[cursor]?.char,
+      isOnIndent: tokens[cursor]?.char === " " && tokens[cursor - 1]?.char === "\n",
+      typedWrong: wrongChar !== null,
+      started: startTime !== null,
+    })}
     <div
       ref={containerRef}
       tabIndex={0}
@@ -313,5 +327,6 @@ export default function TerminalMode({
         </span>
       </div>
     </div>
+    </>
   );
 }

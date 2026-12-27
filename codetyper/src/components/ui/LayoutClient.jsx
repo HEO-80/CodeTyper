@@ -9,14 +9,14 @@ import GlobalTerminal  from "@/components/ui/GlobalTerminal";
 import SettingsScreen from "@/components/screens/SettingsScreen";
 import AudioPanel      from "@/components/ui/AudioPanel";
 import { MUSIC_TRACKS, AMBIENT_TRACKS, KEYBOARD_SOUNDS } from "@/data/audioTracks";
-import { DEFAULT_SETTINGS, loadSettings, applyVisualSettings } from "@/data/editorSettings";
+import { DEFAULT_SETTINGS, loadSettings, saveSettings, applyVisualSettings } from "@/data/editorSettings";
 
 // ── Context para refrescar stats desde cualquier pantalla ─────────────────────
 export const StatsRefreshContext = createContext(() => {});
 export const useStatsRefresh = () => useContext(StatsRefreshContext);
 
 // ── Context para controlar la terminal global ─────────────────────────────────
-export const TerminalContext = createContext({ open: false, openTerminal: () => {}, closeTerminal: () => {} });
+export const TerminalContext = createContext({ open: false, openTerminal: () => {}, closeTerminal: () => {}, setModeHandler: () => {} });
 export const useTerminal = () => useContext(TerminalContext);
 
 // ── Context para el botón Back del Navbar ────────────────────────────────────
@@ -41,6 +41,10 @@ export function useEscapeToExit(onExit) {
 // ── Context para el tema claro/oscuro ────────────────────────────────────────
 export const ThemeContext = createContext({ isDark: true, toggleTheme: () => {} });
 export const useTheme = () => useContext(ThemeContext);
+
+// ── Context para los ajustes del editor (panel Settings y botones de práctica) ─
+export const SettingsContext = createContext({ settings: DEFAULT_SETTINGS, updateSettings: () => {} });
+export const useSettings = () => useContext(SettingsContext);
 
 // ── Context para el audio de fondo (música / ambiente) ────────────────────────
 export const AudioContext = createContext(null);
@@ -67,6 +71,10 @@ export default function LayoutClient({ children }) {
   const [instructionsOpen, setInstructionsOpen] = useState(false);
   const [audioOpen, setAudioOpen] = useState(false);
   const [audioState, setAudioState] = useState(DEFAULT_AUDIO_STATE);
+  const [playing, setPlaying] = useState({ music: false, ambient: false }); // lo que suena de verdad
+  const [settings, setSettings] = useState(DEFAULT_SETTINGS);
+  const modeHandlerRef = useRef(null); // cambia de modo el ejercicio abierto
+  const openerRef = useRef(null);      // elemento que abrió el último panel
   const musicRef = useRef(null);
   const ambientRef = useRef(null);
   const audioStateRef = useRef(audioState);
@@ -86,16 +94,20 @@ export default function LayoutClient({ children }) {
   // por ref porque el listener se registra una sola vez, antes de que termine
   // de cargar el estado guardado).
   useEffect(() => {
-    const resumeOnGesture = () => {
-      if (audioStateRef.current.musicEnabled) musicRef.current?.play().catch(() => {});
-      if (audioStateRef.current.ambientEnabled) ambientRef.current?.play().catch(() => {});
-    };
-    window.addEventListener("pointerdown", resumeOnGesture, { once: true });
-    window.addEventListener("keydown", resumeOnGesture, { once: true });
-    return () => {
+    const removeListeners = () => {
       window.removeEventListener("pointerdown", resumeOnGesture);
       window.removeEventListener("keydown", resumeOnGesture);
     };
+    const resumeOnGesture = (e) => {
+      // Los botones del mini reproductor ya deciden por su cuenta si suena o no
+      if (e.target?.closest?.(".navbar-audio-mini")) return;
+      removeListeners();
+      if (audioStateRef.current.musicEnabled) musicRef.current?.play().catch(() => {});
+      if (audioStateRef.current.ambientEnabled) ambientRef.current?.play().catch(() => {});
+    };
+    window.addEventListener("pointerdown", resumeOnGesture);
+    window.addEventListener("keydown", resumeOnGesture);
+    return removeListeners;
   }, []);
 
   const updateAudio = useCallback((patch) => {
@@ -105,6 +117,21 @@ export default function LayoutClient({ children }) {
       return next;
     });
   }, []);
+
+  const playTrack = useCallback((kind) => {
+    const el = kind === "music" ? musicRef.current : ambientRef.current;
+    el?.play().catch((err) => {
+      // NotAllowed: falta un gesto del usuario, se reintenta con el siguiente.
+      // Abort: se ha pausado o cambiado de pista antes de empezar.
+      if (err.name === "NotAllowedError" || err.name === "AbortError") return;
+      updateAudio({ [`${kind}Enabled`]: false });
+    });
+  }, [updateAudio]);
+
+  const setTrackEnabled = useCallback((kind, enabled) => {
+    updateAudio({ [`${kind}Enabled`]: enabled });
+    if (enabled) playTrack(kind); // por si ya estaba activado pero sin sonar
+  }, [updateAudio, playTrack]);
 
   const randomizeAudio = useCallback((kind) => {
     const list = kind === "music" ? MUSIC_TRACKS : AMBIENT_TRACKS;
@@ -143,15 +170,15 @@ export default function LayoutClient({ children }) {
   useEffect(() => {
     const el = musicRef.current;
     if (!el) return;
-    if (audioState.musicEnabled && audioState.musicTrack) el.play().catch(() => {});
+    if (audioState.musicEnabled && audioState.musicTrack) playTrack("music");
     else el.pause();
-  }, [audioState.musicEnabled, audioState.musicTrack]);
+  }, [audioState.musicEnabled, audioState.musicTrack, playTrack]);
   useEffect(() => {
     const el = ambientRef.current;
     if (!el) return;
-    if (audioState.ambientEnabled && audioState.ambientTrack) el.play().catch(() => {});
+    if (audioState.ambientEnabled && audioState.ambientTrack) playTrack("ambient");
     else el.pause();
-  }, [audioState.ambientEnabled, audioState.ambientTrack]);
+  }, [audioState.ambientEnabled, audioState.ambientTrack, playTrack]);
 
   // Modo aleatorio — con "loop" desactivado, el navegador sí dispara "ended"
   // al terminar la pista, y ahí encadenamos otra al azar en vez de repetirla.
@@ -178,8 +205,8 @@ export default function LayoutClient({ children }) {
   const ambientSrc = AMBIENT_TRACKS.find(t => t.id === audioState.ambientTrack)?.file;
 
   const audioCtx = useMemo(
-    () => ({ ...audioState, update: updateAudio, randomize: randomizeAudio, playKeyClick }),
-    [audioState, updateAudio, randomizeAudio, playKeyClick]
+    () => ({ ...audioState, playing, update: updateAudio, setTrackEnabled, randomize: randomizeAudio, playKeyClick }),
+    [audioState, playing, updateAudio, setTrackEnabled, randomizeAudio, playKeyClick]
   );
 
   useEffect(() => {
@@ -192,11 +219,22 @@ export default function LayoutClient({ children }) {
     } catch(e) {}
   }, []);
 
-  // Aplica fuente/tamaño/acento guardados en Settings desde el primer render,
-  // sin esperar a que el usuario abra ese panel.
+  // Ajustes del editor: única copia, compartida por el panel de Settings y los
+  // botones de la práctica. Se cargan y aplican al arrancar.
   useEffect(() => {
-    applyVisualSettings({ ...DEFAULT_SETTINGS, ...loadSettings() });
+    const saved = { ...DEFAULT_SETTINGS, ...loadSettings() };
+    setSettings(saved);
+    applyVisualSettings(saved);
   }, []);
+
+  const updateSettings = useCallback((patch) => {
+    const next = { ...settings, ...patch };
+    setSettings(next);
+    saveSettings(next);
+    applyVisualSettings(next);
+  }, [settings]);
+
+  const settingsCtx = useMemo(() => ({ settings, updateSettings }), [settings, updateSettings]);
 
   const toggleTheme = useCallback(() => {
     setIsDark(d => {
@@ -248,24 +286,59 @@ export default function LayoutClient({ children }) {
     return () => window.removeEventListener("keydown", handler);
   }, []);
 
+  // Paneles: recuerdan qué los abrió para devolverle el foco al cerrarse
+  const openPanel = useCallback((setOpen) => {
+    openerRef.current = document.activeElement;
+    setOpen(true);
+  }, []);
+  const closePanel = useCallback((setOpen) => {
+    setOpen(false);
+    openerRef.current?.focus?.();
+  }, []);
+
+  // Escape cierra el panel que esté por encima. La terminal flotante se cierra sola.
+  const topPanelSetter =
+    terminalOpen     ? null :
+    audioOpen        ? setAudioOpen :
+    settingsOpen     ? setSettingsOpen :
+    instructionsOpen ? setInstructionsOpen :
+    authOpen         ? setAuthOpen : null;
+  useEffect(() => {
+    if (!topPanelSetter) return;
+    const handler = (e) => {
+      if (e.key === "Escape" && !e.isComposing) closePanel(topPanelSetter);
+    };
+    window.addEventListener("keydown", handler, true);
+    return () => window.removeEventListener("keydown", handler, true);
+  }, [topPanelSetter, closePanel]);
+
+  const setModeHandler = useCallback((fn) => { modeHandlerRef.current = fn; }, []);
+
   const terminalCtx = {
+    setModeHandler,
     open:          terminalOpen,
     openTerminal:  () => setTerminalOpen(true),
     closeTerminal: () => setTerminalOpen(false),
   };
 
+  const playingEvents = (kind) => {
+    const mark = (value) => () => setPlaying(p => ({ ...p, [kind]: value }));
+    return { onPlaying: mark(true), onPause: mark(false), onEmptied: mark(false), onEnded: mark(false) };
+  };
+
   return (
     <ThemeContext.Provider value={{ isDark, toggleTheme }}>
+    <SettingsContext.Provider value={settingsCtx}>
     <AudioContext.Provider value={audioCtx}>
     <StatsRefreshContext.Provider value={fetchStats}>
       <NavContext.Provider value={navCtx}>
       <TerminalContext.Provider value={terminalCtx}>
  <Navbar
-  onToggleAuth={() => setAuthOpen(v => !v)}
+  onToggleAuth={() => (authOpen ? closePanel : openPanel)(setAuthOpen)}
   authOpen={authOpen}
-  onOpenSettings={() => setSettingsOpen(true)}
-  onOpenAudio={() => setAudioOpen(true)}
-  onToggleInstructions={() => setInstructionsOpen(v => !v)}
+  onOpenSettings={() => openPanel(setSettingsOpen)}
+  onOpenAudio={() => openPanel(setAudioOpen)}
+  onToggleInstructions={() => (instructionsOpen ? closePanel : openPanel)(setInstructionsOpen)}
   instructionsOpen={instructionsOpen}
 />
         <div style={{ flex: 1, overflow: "hidden", display: "flex", width: "100%" }}>
@@ -280,24 +353,25 @@ export default function LayoutClient({ children }) {
         />
         <InstructionsPanel
           open={instructionsOpen}
-          onClose={() => setInstructionsOpen(false)}
+          onClose={() => closePanel(setInstructionsOpen)}
         />
-        <GlobalTerminal open={terminalOpen} onClose={() => setTerminalOpen(false)} />
+        <GlobalTerminal open={terminalOpen} onClose={() => setTerminalOpen(false)} modeHandlerRef={modeHandlerRef} />
 
         {/* Reproductores persistentes: viven aquí para seguir sonando aunque
             se cierre el panel de Audio o se navegue entre pantallas. */}
-        <audio ref={musicRef}   src={musicSrc}   loop={!audioState.musicShuffle}   preload="none" />
-        <audio ref={ambientRef} src={ambientSrc} loop={!audioState.ambientShuffle} preload="none" />
+        <audio ref={musicRef}   src={musicSrc}   loop={!audioState.musicShuffle}   preload="none" {...playingEvents("music")} />
+        <audio ref={ambientRef} src={ambientSrc} loop={!audioState.ambientShuffle} preload="none" {...playingEvents("ambient")} />
       </TerminalContext.Provider>
       </NavContext.Provider>
     </StatsRefreshContext.Provider>
     {settingsOpen && (
-  <SettingsScreen onClose={() => setSettingsOpen(false)} />
+  <SettingsScreen onClose={() => closePanel(setSettingsOpen)} />
 )}
     {audioOpen && (
-  <AudioPanel onClose={() => setAudioOpen(false)} />
+  <AudioPanel onClose={() => closePanel(setAudioOpen)} />
 )}
     </AudioContext.Provider>
+    </SettingsContext.Provider>
     </ThemeContext.Provider>
   );
 }

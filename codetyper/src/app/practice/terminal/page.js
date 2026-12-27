@@ -5,8 +5,8 @@ import { useSession } from "next-auth/react";
 import { useSearchParams, useRouter } from "next/navigation";
 import TerminalMode from "@/components/screens/TerminalMode";
 import { CATEGORIES, getSnippets } from "@/data/snippets";
-import { DIFFICULTIES } from "@/lib/constants";
-import { useNav } from "@/components/ui/LayoutClient";
+import { DIFFICULTIES, LANGUAGE_LEVELS } from "@/lib/constants";
+import { useNav, useTerminal } from "@/components/ui/LayoutClient";
 import { computeMetrics } from "@/lib/metrics";
 import { saveSession } from "@/lib/saveSession";
 import "./terminal.css";
@@ -16,11 +16,13 @@ function TerminalPageInner() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const { setBackAction } = useNav();
+  const { setModeHandler } = useTerminal();
 
   // Read query params from CodeTyperTerminal launch
   const paramLang       = searchParams.get("lang");
   const paramSnippetId  = searchParams.get("snippetId");
   const paramDifficulty = searchParams.get("difficulty");
+  const paramLaunch     = searchParams.get("t"); // distinto en cada lanzamiento
 
   const [selectedCategory,   setSelectedCategory]   = useState("programming");
   const [selectedLang,       setSelectedLang]       = useState(paramLang || "javascript");
@@ -34,7 +36,7 @@ function TerminalPageInner() {
   const lastMetrics = lastResult ? computeMetrics(lastResult) : null;
 
   const currentCategory = CATEGORIES[selectedCategory];
-  const difficulties    = selectedCategory === "languages" ? ["b1", "b2", "c1"] : DIFFICULTIES;
+  const difficulties    = selectedCategory === "languages" ? LANGUAGE_LEVELS : DIFFICULTIES;
   const snippets        = getSnippets(selectedLang, selectedDifficulty);
 
   // Auto-launch snippet from query params
@@ -43,12 +45,14 @@ function TerminalPageInner() {
       const allSnippets = getSnippets(paramLang, paramDifficulty || "beginner");
       const found = allSnippets.find((s) => s.id === paramSnippetId);
       if (found) {
+        const category = Object.keys(CATEGORIES).find((key) => CATEGORIES[key].languages.includes(paramLang));
+        if (category) setSelectedCategory(category);
         setSelectedLang(paramLang);
         setSelectedDifficulty(paramDifficulty || "beginner");
         setActiveSnippet(found);
       }
     }
-  }, [paramSnippetId, paramLang, paramDifficulty]);
+  }, [paramSnippetId, paramLang, paramDifficulty, paramLaunch]);
 
   const handleFinish = async (resultData) => {
     setFinished(true);
@@ -80,11 +84,17 @@ function TerminalPageInner() {
   const handleSwitchMode = () => {
     // Go back to editor mode on home page with same snippet
     if (activeSnippet) {
-      router.push(`/?lang=${selectedLang}&snippetId=${activeSnippet.id}`);
+      router.push(`/?lang=${selectedLang}&snippetId=${activeSnippet.id}&difficulty=${selectedDifficulty}`);
     } else {
       router.push("/");
     }
   };
+
+  // "mode editor" desde la terminal flotante
+  useEffect(() => {
+    setModeHandler((mode) => { if (mode === "editor") handleSwitchMode(); });
+    return () => setModeHandler(null);
+  });
 
   // ── Active snippet → full TerminalMode ─────────────────────────────────
   if (activeSnippet) {
@@ -148,7 +158,7 @@ function TerminalPageInner() {
               onClick={() => {
                 setSelectedCategory(key);
                 setSelectedLang(CATEGORIES[key].languages[0]);
-                setSelectedDifficulty(key === "languages" ? "b1" : "beginner");
+                setSelectedDifficulty(key === "languages" ? "a1" : "beginner");
               }}
             >
               {cat.label}

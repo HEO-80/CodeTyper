@@ -136,6 +136,7 @@
   transition: all 0.15s;
 }
 .topbar-toggle:hover { opacity: 0.8; }
+.topbar-toggle:disabled { cursor: not-allowed; border-style: dashed; }
 .topbar-toggle.active {
   background: var(--hl-green-bg);
   border-color: var(--hl-green);
@@ -210,7 +211,7 @@
 }
 [data-theme="light"] .subnav-breadcrumb-lang,
 [data-theme="light"] .subnav-breadcrumb-title { color: var(--ct-text-sub); }
-[data-theme="light"] .subnav-breadcrumb-sep { color: var(--ct-border-button); }
+[data-theme="light"] .subnav-breadcrumb-sep { color: var(--ct-text-faint); }
 
 [data-theme="light"] .stats-capsule {
   background: var(--ct-surface);
@@ -298,4 +299,16 @@
   color: var(--ct-text-sub) !important;
   border: 1px solid var(--ct-border-button);
   box-shadow: var(--ct-shadow-button);
+}
+
+/* ── Portátiles: sub-navbar más compacto para que quepa sin desbordar ─────── */
+@media (max-width: 1500px) {
+  .subnav { gap: 8px; padding: 8px 12px; }
+  .subnav-right, [data-theme="light"] .subnav-right { gap: 6px; }
+  .stats-capsule__cell { padding: 5px 8px; }
+  [data-theme="light"] :is(.subnav-toolbar, .mode-toggle) { gap: 6px !important; }
+  [data-theme="light"] .subnav :is(.subnav-back, .subnav-trans-btn, .subnav-next-btn, .topbar-toggle, .subnav-toggle-btn, .mode-toggle-btn) {
+    padding: 0 8px !important;
+    font-size: 12px !important;
+  }
 }

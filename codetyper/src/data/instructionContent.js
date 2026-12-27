@@ -41,41 +41,41 @@ export const INSTRUCTION_CONTENT = {
       {
         title: "Escribe el código",
         content:
-          "Escribe carácter a carácter tal y como aparece en pantalla. Tab indenta igual que en un editor real y Enter salta de línea. Un error no te deja avanzar hasta que lo corriges, así que la precisión importa tanto como la velocidad.",
+          "Escribe carácter a carácter tal y como aparece en pantalla. Tab rellena la sangría del principio de línea y Enter salta de línea. Un error no te deja avanzar hasta que lo corriges, así que la precisión importa tanto como la velocidad.",
         code: "function greet(name) {\n\treturn `Hola, ${name}`;\n}",
         codeLang: "javascript",
       },
       {
         title: "Revisa tus resultados",
         content:
-          "Al terminar el snippet ves tu CPM (caracteres por minuto), tu precisión y el tiempo total. Si tienes una cuenta, la sesión se guarda automáticamente y tu progreso avanza por fases.",
+          "Al terminar el snippet ves tu CPM (caracteres por minuto), tu precisión y el tiempo total. Si has iniciado sesión, el resultado se guarda automáticamente y tu progreso avanza por fases.",
       },
       {
         title: "¿Atascado en un carácter? Usa Tab",
         content:
-          "Si te quedas parado en un carácter que no encuentras en tu teclado, pulsa Tab: da el carácter por escrito y avanza al siguiente, sin marcarlo como error.",
+          "Si te quedas parado en un carácter que no encuentras en tu teclado, pulsa Tab: da el carácter por escrito y avanza al siguiente. No cuenta como error, pero sí como salto: si saltas más del 10 % del ejercicio, no hay nota ni se guarda la sesión. La sangría del principio de línea no cuenta.",
       },
       {
         title: "Acentos que no están en el teclado español",
         content:
-          "En los snippets de Idiomas puede aparecer una letra con un acento que el teclado español no tiene (como ä, ö, ø, ç, ř, š, ș o ß). En esos casos no hace falta cambiar de teclado: escribe la misma letra sin el acento y se acepta igual. Los acentos que sí existen en el teclado español (á, é, í, ó, ú, ü, ñ) siguen pidiéndose tal cual, ya que esos sí puedes escribirlos directamente.",
+          "En los snippets de Idiomas puede aparecer una letra con un acento que el teclado español no tiene (como ä, ö, ř, š, ș o ß). En el modo editor no hace falta cambiar de teclado: escribe la misma letra sin el acento y se acepta igual. En el modo terminal hay que escribir el carácter exacto o saltarlo con Tab. Los acentos que sí existen en el teclado español (á, é, í, ó, ú, ü, ñ) siguen pidiéndose tal cual, ya que esos sí puedes escribirlos directamente.",
       },
     ],
   },
 
   "acentos-y-caracteres-especiales": {
     intro:
-      "Al practicar Idiomas te vas a encontrar letras que no existen en el teclado español. CodeTyper tiene dos salidas para que eso nunca sea un obstáculo: saltar el carácter con Tab, o escribirlo tal y como se escribiría de verdad desde tu teclado.",
+      "Al practicar Idiomas te vas a encontrar letras que no existen en el teclado español. CodeTyper tiene dos salidas para que eso nunca sea un obstáculo: saltar el carácter con Tab o, en el modo editor, escribir la letra sin el acento.",
     sections: [
       {
         title: "¿Atascado? Pulsa Tab",
         content:
-          "Si no encuentras un símbolo o acento en tu teclado, pulsa Tab: da el carácter por escrito y pasas al siguiente, sin que se cuente como error. Es la salida rápida para cualquier carácter imposible de teclear.",
+          "Si no encuentras un símbolo o acento en tu teclado, pulsa Tab: da el carácter por escrito y avanza al siguiente. No cuenta como error, pero sí como salto: si saltas más del 10 % del ejercicio, no hay nota ni se guarda la sesión. La sangría del principio de línea no cuenta.",
       },
       {
         title: "Acentos que no están en el teclado español",
         content:
-          "Letras como ä, ö, ø, ç, ř, š o ș no se pueden escribir directamente desde un teclado español ni inglés. No hace falta cambiar de teclado ni memorizar combinaciones: escribe la misma letra sin el acento (a, o, o, c, r, s...) y CodeTyper la acepta igual, porque así es como realmente se escribiría con el teclado que tienes.",
+          "Letras como ř, š o ș no se pueden escribir directamente desde un teclado español. En el modo editor no hace falta cambiar de teclado ni memorizar combinaciones: escribe la misma letra sin el acento (r, s...) y CodeTyper la acepta igual. En el modo terminal esta ayuda no está disponible: usa Tab.",
       },
       {
         title: "Los acentos que sí tiene el teclado español",
@@ -85,19 +85,19 @@ export const INSTRUCTION_CONTENT = {
       {
         title: "La 'ß' alemana no es una 'B'",
         content:
-          "En los snippets de alemán aparece una letra con forma parecida a una 'B' minúscula: es la 'ß' (eszett), una letra propia del alfabeto alemán equivalente a una 's' fuerte, sin ninguna relación con la 'B'. No está en el teclado español ni en el inglés — igual que con el resto de acentos, simplemente escribe una 's' normal y se acepta como correcta.",
+          "En los snippets de alemán aparece una letra con forma parecida a una 'B' minúscula: es la 'ß' (eszett), una letra propia del alfabeto alemán equivalente a una 's' fuerte, sin ninguna relación con la 'B'. No está en el teclado español ni en el inglés — igual que con el resto de acentos, en el modo editor escribe una 's' normal y se acepta como correcta.",
       },
     ],
   },
 
   "modo-audio": {
     intro:
-      "El modo audio convierte cada snippet en dictado: escuchas la línea antes de escribirla, en el idioma y acento correctos.",
+      "El modo audio convierte cada snippet en dictado: escuchas cada línea al llegar a ella, con una voz del idioma si tu navegador la tiene.",
     sections: [
       {
         title: "Activa la voz",
         content:
-          "En el editor hay un botón 🔊 VOZ que activa el dictado. Al activarlo, CodeTyper lee en voz alta cada línea justo antes de que la escribas.",
+          "En el modo editor hay un botón VOZ que activa el dictado. Al activarlo, CodeTyper lee en voz alta cada línea justo antes de que la escribas.",
       },
       {
         title: "Repite cuando lo necesites",
@@ -112,14 +112,14 @@ export const INSTRUCTION_CONTENT = {
       {
         title: "Idiomas con alfabetos distintos",
         content:
-          "Japonés, chino y ruso se leen con su pronunciación romanizada, para que puedas seguir el dictado aunque todavía no leas el alfabeto original.",
+          "Los textos de japonés, chino y ruso están escritos en alfabeto latino (romanizados), así que puedes teclearlos y seguir el dictado aunque todavía no leas la escritura original. Griego, coreano y ucraniano usan su propio alfabeto y todavía no tienen voz propia en el dictado.",
       },
     ],
   },
 
   "estadisticas-y-progreso": {
     intro:
-      "Puedes usar CodeTyper sin cuenta, pero si inicias sesión con Google o con email, todas tus sesiones de práctica se guardan automáticamente y tu progreso te sigue de dispositivo en dispositivo.",
+      "Puedes usar CodeTyper sin cuenta, pero si inicias sesión con Google o con email, tus sesiones de práctica se guardan automáticamente y tu progreso te sigue de dispositivo en dispositivo.",
     sections: [
       {
         title: "Cómo iniciar sesión",
@@ -129,24 +129,24 @@ export const INSTRUCTION_CONTENT = {
       {
         title: "Qué se guarda",
         content:
-          "De cada sesión de práctica se guarda el lenguaje, el snippet, el CPM, la precisión, los errores y la duración — todo lo necesario para calcular tu evolución real, no solo un número suelto.",
+          "De cada sesión de práctica se guarda el lenguaje, el snippet, el CPM, la precisión, los errores, los caracteres tecleados y la duración. No se guardan los ejercicios en los que saltas más del 10 % con Tab. Si una sesión no se puede guardar, te avisa en los resultados.",
       },
       {
-        title: "Historial completo",
+        title: "Tu progreso en cualquier dispositivo",
         content:
-          "Todas tus sesiones quedan guardadas en la nube, así que puedes ver tu historial completo desde cualquier dispositivo en el que inicies sesión.",
+          "Las sesiones quedan guardadas en la nube, así que ves tus medias, tus fases y la evolución de tus últimas sesiones desde cualquier dispositivo en el que inicies sesión.",
       },
     ],
   },
 
   "lenguajes-y-colores": {
     intro:
-      "Cada lenguaje tiene un color de acento fijo que se repite en botones, tarjetas y estadísticas — así lo reconoces de un vistazo sin tener que leer la etiqueta.",
+      "Cada lenguaje tiene un color de acento que lo identifica en el menú y durante la práctica — así lo reconoces de un vistazo sin tener que leer la etiqueta.",
     sections: [
       {
         title: "Lenguajes de programación",
         content:
-          "Cada lenguaje de la categoría Programación tiene su propio color de acento, consistente en todo CodeTyper.",
+          "Cada lenguaje de la categoría Programación tiene su color de acento en el menú. Hay más lenguajes que colores, así que algunos lo comparten.",
         swatches: [
           { name: "JavaScript", color: "#ffcb6b" },
           { name: "TypeScript", color: "#82aaff" },
@@ -163,15 +163,16 @@ export const INSTRUCTION_CONTENT = {
       {
         title: "Idiomas",
         content:
-          "Los idiomas de la categoría Idiomas también tienen su propio color, independiente de los lenguajes de programación.",
+          "Los idiomas de la categoría Idiomas también tienen su color de acento, con la misma paleta que los lenguajes de programación.",
         swatches: [
           { name: "Inglés", color: "#4ec994" },
-          { name: "Francés", color: "#82aaff" },
+          { name: "Francés", color: "#60a5fa" },
           { name: "Alemán", color: "#ffcb6b" },
           { name: "Italiano", color: "#f78c6c" },
           { name: "Portugués", color: "#4ec994" },
           { name: "Rumano", color: "#c792ea" },
-          { name: "Japonés", color: "#f78c6c" },
+          { name: "Japonés", color: "#f89820" },
+          { name: "Checo", color: "#c792ea" },
           { name: "Ruso", color: "#82aaff" },
           { name: "Chino", color: "#ff5555" },
           { name: "Griego", color: "#89ddff" },
@@ -182,7 +183,7 @@ export const INSTRUCTION_CONTENT = {
       {
         title: "Por qué colores fijos",
         content:
-          "Los colores no son decorativos: representan la identidad visual de cada tecnología (el amarillo de JavaScript, el azul de TypeScript...) para que el cerebro asocie forma y significado más rápido.",
+          "Muchos recuerdan a la identidad visual de cada tecnología (el amarillo de JavaScript, el azul de TypeScript...), para que reconozcas el lenguaje sin leer la etiqueta.",
       },
     ],
   },
@@ -219,24 +220,24 @@ export const INSTRUCTION_CONTENT = {
       "El sonido de un teclado mecánico real, sin comprar un teclado mecánico real: activa el feedback sonoro mientras practicas.",
     sections: [
       {
-        title: "Keychron K10 Pro — Hall Effect",
+        title: "Virtualzero — Mecánico rápido",
         content:
-          "Switches magnéticos Hall Effect: silenciosos y muy precisos, pensados para sesiones largas de práctica sin fatiga auditiva.",
+          "Es el perfil disponible ahora mismo: un teclado mecánico rápido, con sonidos distintos según la tecla.",
       },
       {
-        title: "Gateron Jupiter Banana",
+        title: "Actívalo desde donde te venga mejor",
         content:
-          "Switches táctiles con un bump suave — el favorito de quienes quieren sentir cada pulsación sin el clic sonoro de un switch clicky.",
+          "Puedes activarlo o desactivarlo con el botón 'teclado' de la barra superior, desde Settings o desde el panel Audio. Los tres controlan el mismo ajuste.",
       },
       {
-        title: "Actívalo desde Settings",
+        title: "Ajusta el volumen",
         content:
-          "El sonido de teclado se activa y se cambia desde el panel de Settings, disponible en cualquier momento durante la práctica.",
+          "El volumen del teclado se cambia en el panel Audio y es independiente del de la música y el ambiente.",
       },
       {
-        title: "Cada switch, una personalidad",
+        title: "Más perfiles, en camino",
         content:
-          "Más allá de la estética sonora, cada perfil tiene su propio timbre y cadencia — pruébalos y quédate con el que te ayude a mantener el ritmo.",
+          "En el panel Audio verás otros perfiles, como Membrana estándar, Keychron K10 Pro o Máquina de escribir, que todavía no se pueden elegir.",
       },
     ],
   },
@@ -246,31 +247,31 @@ export const INSTRUCTION_CONTENT = {
       "Un fondo sonoro adecuado ayuda a entrar en flujo y mantener la concentración durante sesiones largas de práctica.",
     sections: [
       {
-        title: "Lo-fi chill",
+        title: "Música",
         content:
-          "Un fondo musical suave, sin letra, pensado para no competir con la concentración que exige escribir código.",
+          "Varias pistas de jazz y ambiente para acompañar la práctica. Puedes elegir una o dejar que se reproduzcan en orden aleatorio.",
       },
       {
         title: "Lluvia suave",
         content:
-          "El sonido de lluvia de fondo, como si estuvieras en una cabaña escribiendo código un día de tormenta.",
+          "Dos grabaciones de lluvia que suenan aparte de la música, así que puedes combinarlas.",
       },
       {
         title: "Silencio",
         content:
-          "Si prefieres practicar sin ningún sonido ambiente, puedes desactivarlo por completo.",
+          "Si prefieres practicar sin ningún sonido ambiente, déjalo apagado: la música y el ambiente vienen desactivados por defecto.",
       },
       {
         title: "Cambia cuando quieras",
         content:
-          "La música se controla desde el panel de Settings y se puede cambiar en cualquier momento, incluso a mitad de una sesión. También puedes minimizarla y poner tu propia música por encima mientras usas CodeTyper.",
+          "La música y el ambiente se controlan desde el panel Audio y desde los mini reproductores de la barra superior, incluso a mitad de una sesión. CodeTyper no permite subir tus propias pistas.",
       },
     ],
   },
 
   "como-funciona-el-panel": {
     intro:
-      "El panel lateral izquierdo muestra un resumen de todo tu progreso en tiempo real, sin necesidad de salir de la pantalla en la que estés.",
+      "El panel de usuario, a la izquierda, muestra un resumen de tu progreso si has iniciado sesión. Se actualiza al guardar cada ejercicio.",
     sections: [
       {
         title: "CPM y precisión global",
@@ -285,7 +286,7 @@ export const INSTRUCTION_CONTENT = {
       {
         title: "Progreso por lenguaje",
         content:
-          "Cada lenguaje avanza por su propia fase: Descubrimiento → Aprendizaje → Consolidación → Dominio → Maestría, según tus sesiones, tu CPM y tu precisión en ese lenguaje concreto.",
+          "Cada lenguaje avanza por su propia fase: Descubrimiento → Aprendizaje → Consolidación → Dominio → Interiorizado, según tus sesiones, tu CPM y tu precisión en ese lenguaje concreto.",
       },
       {
         title: "Evolución CPM",
@@ -302,7 +303,7 @@ export const INSTRUCTION_CONTENT = {
 
   "navegacion-teclado": {
     intro:
-      "CodeTyper está diseñado para que puedas practicar sin tocar el ratón en ningún momento. Todo es accesible desde el teclado.",
+      "CodeTyper está pensado para elegir un ejercicio, practicarlo y volver al menú sin tocar el ratón.",
     sections: [
       {
         title: "Tab — moverse entre secciones",
@@ -312,7 +313,7 @@ export const INSTRUCTION_CONTENT = {
       {
         title: "Tab dentro del editor — saltar un carácter",
         content:
-          "Mientras estás escribiendo un snippet, Tab cambia de función: en vez de moverte por la página, da por escrito el carácter donde estás atascado y pasa al siguiente, sin contar error. Útil para símbolos o acentos que no encuentras en tu teclado.",
+          "Mientras estás escribiendo un snippet, Tab cambia de función: en vez de moverte por la página, da por escrito el carácter donde estás atascado y pasa al siguiente. Cuenta como salto, no como error. Útil para símbolos o acentos que no encuentras en tu teclado.",
       },
       {
         title: "Flechas — navegar dentro de una sección",
@@ -325,14 +326,14 @@ export const INSTRUCTION_CONTENT = {
           "Pulsa Enter para activar el botón o elemento enfocado, igual que un click.",
       },
       {
-        title: "Escape — cerrar paneles",
+        title: "Escape — cerrar paneles o salir",
         content:
-          "Cierra el panel de instrucciones, el de usuario o cualquier overlay abierto.",
+          "Cierra el panel que tengas abierto (instrucciones, audio, ajustes, usuario o la terminal). Si no hay ninguno, sale del ejercicio.",
       },
       {
         title: "Alt + T — abrir terminal",
         content:
-          "Atajo directo para abrir la terminal desde cualquier pantalla sin usar el ratón.",
+          "Atajo directo para abrir la terminal flotante sin usar el ratón. Lo que escribas en ella no afecta al ejercicio.",
       },
     ],
   },
@@ -349,12 +350,17 @@ export const INSTRUCTION_CONTENT = {
       {
         title: "cd <lenguaje> y difficulty <nivel>",
         content:
-          "cd javascript cambia el lenguaje activo; difficulty intermediate cambia el nivel. Usa ls para ver qué lenguajes están disponibles.",
+          "cd javascript cambia el lenguaje activo; difficulty intermediate cambia el nivel (en Idiomas, de a1 a c2 o exam). Usa ls para ver qué lenguajes están disponibles.",
       },
       {
         title: "snippets, run <id> y start",
         content:
-          "snippets lista los ejercicios disponibles para el lenguaje y nivel actuales; run <id> lanza uno concreto (por ejemplo run js-beg-001); start lanza directamente el primero de la lista.",
+          "snippets lista los ejercicios disponibles para el lenguaje y nivel actuales; run <id> lanza uno concreto (por ejemplo run js-beg-var-001); start lanza directamente el primero de la lista.",
+      },
+      {
+        title: "mode editor y mode terminal",
+        content:
+          "Con un ejercicio abierto, cambia entre el editor y el modo terminal. Si no hay ninguno abierto, te lleva a la pantalla de ese modo.",
       },
       {
         title: "status, whoami y clear",
@@ -366,17 +372,17 @@ export const INSTRUCTION_CONTENT = {
 
   "comentarios-explicativos": {
     intro:
-      "Cada snippet se puede practicar de dos formas: solo el código, o con un comentario explicativo en inglés encima de cada línea. Actívalo o desactívalo con el botón 'English comments' del menú, o desde el propio editor mientras practicas.",
+      "Cada snippet se puede practicar de dos formas: solo el código, o con comentarios explicativos en inglés encima de las líneas más reconocibles. Actívalo o desactívalo con el botón 'English comments' del menú, o desde el propio editor mientras practicas.",
     sections: [
       {
         title: "Dónde activarlo",
         content:
-          "El botón está arriba del todo en el menú principal, junto al selector de categoría, y también dentro del editor mientras practicas — puedes cambiarlo en cualquier momento sin perder tu progreso en el snippet.",
+          "El botón está arriba del todo en el menú principal, junto al selector de categoría, y también dentro del editor mientras practicas — puedes cambiarlo hasta que empieces a escribir. A partir de ahí queda bloqueado para no descolocar tu progreso.",
       },
       {
         title: "Qué añade cada comentario",
         content:
-          "Con los comentarios activados, encima de cada línea de código aparece una breve frase en inglés que explica qué hace esa línea concreta — por ejemplo 'Define a function' antes de una función, o 'Initialize the instance' antes de un constructor.",
+          "Con los comentarios activados, encima de las líneas que CodeTyper reconoce (funciones, clases, condiciones, bucles, sentencias SQL...) aparece una breve frase en inglés que explica qué hacen — por ejemplo 'Define a function' antes de una función, o 'Initialize the instance' antes de un constructor.",
       },
       {
         title: "Por qué en inglés",
@@ -386,7 +392,7 @@ export const INSTRUCTION_CONTENT = {
       {
         title: "Cuándo conviene cada modo",
         content:
-          "Con comentarios activados entiendes el 'por qué' de cada línea mientras aprendes un snippet nuevo; con comentarios desactivados practicas solo el código puro, ideal cuando ya conoces el patrón y quieres centrarte en velocidad y precisión.",
+          "Con comentarios activados entiendes la estructura del código mientras aprendes un snippet nuevo; con comentarios desactivados practicas solo el código puro, ideal cuando ya conoces el patrón y quieres centrarte en velocidad y precisión.",
       },
     ],
   },

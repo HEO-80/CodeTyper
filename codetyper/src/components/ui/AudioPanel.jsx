@@ -36,12 +36,12 @@ export default function AudioPanel({ onClose }) {
                 <button
                   className={`settings-opt-btn${audio.musicEnabled ? " active" : ""}`}
                   data-variant="on"
-                  onClick={() => audio.update({ musicEnabled: true })}
+                  onClick={() => audio.setTrackEnabled("music", true)}
                 >ON</button>
                 <button
                   className={`settings-opt-btn${!audio.musicEnabled ? " active" : ""}`}
                   data-variant="off"
-                  onClick={() => audio.update({ musicEnabled: false })}
+                  onClick={() => audio.setTrackEnabled("music", false)}
                 >OFF</button>
               </div>
             </div>
@@ -110,12 +110,12 @@ export default function AudioPanel({ onClose }) {
                 <button
                   className={`settings-opt-btn${audio.ambientEnabled ? " active" : ""}`}
                   data-variant="on"
-                  onClick={() => audio.update({ ambientEnabled: true })}
+                  onClick={() => audio.setTrackEnabled("ambient", true)}
                 >ON</button>
                 <button
                   className={`settings-opt-btn${!audio.ambientEnabled ? " active" : ""}`}
                   data-variant="off"
-                  onClick={() => audio.update({ ambientEnabled: false })}
+                  onClick={() => audio.setTrackEnabled("ambient", false)}
                 >OFF</button>
               </div>
             </div>
