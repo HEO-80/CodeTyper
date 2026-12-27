@@ -89,24 +89,27 @@ export const CATEGORIES = {
   },
   mindset: {
     label: "🧠 Mentalidad",
-    languages: ["mindset", "shark", "flowerPower"],
+    languages: ["mindset"],
   },
 };
+
+// ─── HELPER: descarta elementos vacíos o sin id/code ─────────────────────────
+const isValidSnippet = (s) => Boolean(s?.id && s?.code);
 
 // ─── HELPER: obtener snippets por lenguaje y dificultad ──────────────────────
 export function getSnippets(language, difficulty) {
   const lang = SNIPPETS[language];
   if (!lang) return [];
-  if (difficulty) return lang[difficulty] || [];
+  if (difficulty) return (lang[difficulty] || []).filter(isValidSnippet);
   // Si no se especifica dificultad, devuelve todos
-  return Object.values(lang).flat();
+  return Object.values(lang).flat().filter(isValidSnippet);
 }
 
 // ─── HELPER: obtener snippet por id ──────────────────────────────────────────
 export function getSnippetById(id) {
   for (const lang of Object.values(SNIPPETS)) {
     for (const level of Object.values(lang)) {
-      const found = level.find(s => s.id === id);
+      const found = level.find(s => isValidSnippet(s) && s.id === id);
       if (found) return found;
     }
   }
@@ -126,7 +129,7 @@ export function getNextSnippet(language, currentSnippetId, currentDifficulty) {
   if (levelIdx === -1) return null;
 
   // Buscar dentro del nivel actual
-  const currentLevel = lang[currentDifficulty] || [];
+  const currentLevel = (lang[currentDifficulty] || []).filter(isValidSnippet);
   const snippetIdx = currentLevel.findIndex(s => s.id === currentSnippetId);
   const nextInLevel = snippetIdx !== -1 ? currentLevel[snippetIdx + 1] : null;
 
@@ -136,7 +139,7 @@ export function getNextSnippet(language, currentSnippetId, currentDifficulty) {
 
   // Avanzar al siguiente nivel no vacío
   for (let i = levelIdx + 1; i < levels.length; i++) {
-    const nextLevel = lang[levels[i]] || [];
+    const nextLevel = (lang[levels[i]] || []).filter(isValidSnippet);
     if (nextLevel.length > 0) {
       return { snippet: nextLevel[0], difficulty: levels[i] };
     }

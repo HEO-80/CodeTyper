@@ -58,11 +58,11 @@ After the meeting I will update the technical documentation.
 
 No blockers at the moment, but I may need design input later.
 I will reach out to Maria directly if I need her help today.`,
-  },,
+  },
   {
     id: "en-b1-conv-09",
     title: "6 Minute English: Behavioural Science",
-    difficulty: "b1",
+    difficulty: "b2",
     description: "A podcast conversation discussing behavioural science, endorsements, and nudges",
     code: `Pippa: Hello, this is 6 Minute English. I'm Pippa.
 Phil: And I'm Phil.

@@ -21,6 +21,7 @@ const TRANSLATION_TOPICS = {
     b1: ["conversations"],
     b2: ["business", "expressions"],
     c1: ["technical"],
+    c2: ["academic"],
     exam: ["full"],
   },
   french: {
