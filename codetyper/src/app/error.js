@@ -39,7 +39,7 @@ export default function Error({ error, reset }) {
 }
 
 const s = {
-  root:   { width: "100%", height: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "16px", padding: "24px", boxSizing: "border-box", textAlign: "center", background: "var(--bg)", color: "var(--tx)", fontFamily: "'JetBrains Mono', monospace" },
+  root:   { width: "100%", height: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "16px", padding: "24px", boxSizing: "border-box", textAlign: "center", background: "var(--bg)", color: "var(--tx)", fontFamily: "var(--font-jetbrains), monospace" },
   title:  { margin: 0, fontSize: "24px" },
   text:   { margin: 0, fontSize: "14px", color: "var(--tx3)" },
   button: { padding: "10px 20px", borderRadius: "6px", border: "1px solid var(--hl-blue)", background: "var(--hl-blue-bg)", color: "var(--hl-blue)", fontFamily: "inherit", fontSize: "14px", cursor: "pointer" },

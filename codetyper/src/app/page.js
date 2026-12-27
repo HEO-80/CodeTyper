@@ -22,14 +22,6 @@ export default function Home() {
   const [save,         setSave]        = useState(null); // { result, ok } del último guardado
   const [showComments, setShowComments]= useState(false);
 
-  // Cargar fuentes
-  useEffect(() => {
-    const link = document.createElement("link");
-    link.href = "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Syne:wght@700;800&display=swap";
-    link.rel  = "stylesheet";
-    document.head.appendChild(link);
-  }, []);
-
   const handleStart = (snippet, language, difficulty) => {
     setSessionData({ snippet, language, difficulty });
     setScreen("practice");

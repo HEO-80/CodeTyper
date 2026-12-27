@@ -16,7 +16,7 @@
   display: none;
   flex-direction: column;
   gap: 12px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-jetbrains), monospace;
   z-index: 160;
   scrollbar-width: thin;
   scrollbar-color: var(--bd) var(--bg2);
@@ -52,7 +52,7 @@
   cursor: pointer;
   padding: 4px 8px;
   font-size: 12px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-jetbrains), monospace;
   transition: all 0.15s;
 }
 .instructions-panel-close:hover {
@@ -77,7 +77,7 @@
   border-radius: 8px;
   padding: 16px;
   cursor: pointer;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-jetbrains), monospace;
   transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s, background 0.18s;
 }
 .instructions-card:active {

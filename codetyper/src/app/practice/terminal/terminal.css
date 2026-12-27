@@ -5,7 +5,7 @@
   max-width: 820px;
   margin: 0 auto;
   padding: 48px 24px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-jetbrains), monospace;
 }
 
 /* Header */
@@ -27,7 +27,7 @@
 }
 
 .tp-title {
-  font-family: 'Syne', sans-serif;
+  font-family: var(--font-syne), sans-serif;
   font-size: 37px;
   font-weight: 800;
   color: var(--tx);
@@ -106,7 +106,7 @@
   border-radius: 4px;
   cursor: pointer;
   font-size: 12px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-jetbrains), monospace;
   background: var(--btn-bg);
   color: var(--tx3);
   letter-spacing: 0.06em;
@@ -186,7 +186,7 @@
   border-radius: 6px;
   cursor: pointer;
   text-align: left;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-jetbrains), monospace;
   transition: border-color 0.15s, background 0.15s, transform 0.15s;
 }
 

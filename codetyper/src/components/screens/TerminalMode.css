@@ -8,7 +8,7 @@
   display: flex;
   flex-direction: column;
   outline: none;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-jetbrains), monospace;
   overflow: hidden;
 }
 
@@ -75,7 +75,7 @@
   border: 1px solid var(--bd);
   border-radius: 4px;
   color: var(--tx3);
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-jetbrains), monospace;
   font-size: 11px;
   cursor: pointer;
   letter-spacing: 0.04em;

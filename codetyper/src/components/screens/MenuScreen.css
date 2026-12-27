@@ -35,7 +35,7 @@
   border-radius: 6px;
   cursor: pointer;
   font-size: 13px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-jetbrains), monospace;
   background: var(--btn-bg);
   color: var(--tx2);
   transition: background 0.15s, color 0.15s, transform 0.15s, border-color 0.15s;
@@ -75,7 +75,7 @@
   border-radius: 4px;
   cursor: pointer;
   font-size: 12px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-jetbrains), monospace;
   background: var(--btn-bg);
   color: var(--tx2);
   text-transform: uppercase;
@@ -103,7 +103,7 @@
   border-radius: 4px;
   cursor: pointer;
   font-size: 12px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-jetbrains), monospace;
   letter-spacing: 0.04em;
   background: transparent;
   color: var(--tx3);

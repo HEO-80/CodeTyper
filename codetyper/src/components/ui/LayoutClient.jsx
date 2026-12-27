@@ -117,13 +117,19 @@ export default function LayoutClient({ children }) {
       : { ambientTrack: pick.id, ambientEnabled: true });
   }, [audioState.musicTrack, audioState.ambientTrack, updateAudio]);
 
-  // Sonido de tecla — uno nuevo por pulsación (no reutiliza un <audio> único
-  // porque al escribir rápido se solapan varias pulsaciones antes de que
-  // termine el clic anterior).
+  // Sonido de tecla — un <audio> por archivo, que se descarga una sola vez y se
+  // reutiliza. Al haber 29 sonidos al azar, las pulsaciones rápidas se solapan sin
+  // cortarse salvo que se repita el mismo.
+  const keySoundsRef = useRef(new Map());
   const playKeyClick = useCallback(() => {
     if (!audioState.keyboardEnabled || !KEYBOARD_SOUNDS.length) return;
     const file = KEYBOARD_SOUNDS[Math.floor(Math.random() * KEYBOARD_SOUNDS.length)];
-    const click = new Audio(file);
+    let click = keySoundsRef.current.get(file);
+    if (!click) {
+      click = new Audio(file);
+      keySoundsRef.current.set(file, click);
+    }
+    click.currentTime = 0;
     click.volume = audioState.keyboardVolume / 100;
     click.play().catch(() => {});
   }, [audioState.keyboardEnabled, audioState.keyboardVolume]);

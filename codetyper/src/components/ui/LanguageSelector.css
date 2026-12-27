@@ -52,7 +52,7 @@
   border-radius: 5px;
   cursor: pointer;
   font-size: 13px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-jetbrains), monospace;
   background: var(--btn-bg);
   color: var(--tx3);
   letter-spacing: 0.03em;

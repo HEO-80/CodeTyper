@@ -31,7 +31,7 @@
   display: none;
   flex-direction: column;
   gap: 12px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-jetbrains), monospace;
   z-index: 160;
   scrollbar-width: thin;
   scrollbar-color: var(--bd) var(--bg2);
@@ -129,7 +129,7 @@
 .auth-signout {
   background: none; border: none;
   color: var(--tx6); font-size: 11px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-jetbrains), monospace;
   cursor: pointer; padding: 0;
   margin-top: auto; text-align: left;
   transition: color 0.15s;
@@ -150,7 +150,7 @@
   border: 1px solid var(--bd3);
   border-radius: 6px;
   color: var(--tx); font-size: 12px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-jetbrains), monospace;
   cursor: pointer; width: 100%;
   transition: border-color 0.15s;
 }
@@ -177,7 +177,7 @@
   border: 1px solid var(--bd);
   border-radius: 5px;
   color: var(--tx); font-size: 12px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-jetbrains), monospace;
   outline: none; width: 100%; box-sizing: border-box;
 }
 .auth-input:focus { border-color: var(--hl-blue); }
@@ -190,7 +190,7 @@
   border: 1px solid var(--hl-blue);
   border-radius: 5px;
   color: var(--hl-blue); font-size: 12px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-jetbrains), monospace;
   cursor: pointer; font-weight: 600;
   transition: all 0.15s;
 }
@@ -206,7 +206,7 @@
 .auth-toggle-btn {
   background: none; border: none;
   color: var(--hl-blue); font-size: 12px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-jetbrains), monospace;
   cursor: pointer; padding: 0;
 }
 

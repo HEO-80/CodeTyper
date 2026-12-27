@@ -409,7 +409,7 @@ export default function PracticeScreen({
           background: dictado ? "#4ec99415" : "transparent",
           color: dictado ? "#4ec994" : "var(--tx3)",
           fontSize: "11px",
-          fontFamily: "'JetBrains Mono', monospace",
+          fontFamily: "var(--font-jetbrains), monospace",
           letterSpacing: "0.06em",
           transition: "all 0.15s",
         }}
@@ -435,7 +435,7 @@ export default function PracticeScreen({
           background: "transparent",
           color: "var(--tx3)",
           fontSize: "12px",
-          fontFamily: "'JetBrains Mono', monospace",
+          fontFamily: "var(--font-jetbrains), monospace",
           transition: "all 0.15s",
         }}
       >
@@ -516,7 +516,7 @@ export default function PracticeScreen({
                   borderRadius: "4px", cursor: "pointer",
                   background: panelMode === "structure" ? `${meta.color}15` : "transparent",
                   color: panelMode === "structure" ? meta.color : "var(--tx3)",
-                  fontSize: "11px", fontFamily: "'JetBrains Mono', monospace",
+                  fontSize: "11px", fontFamily: "var(--font-jetbrains), monospace",
                   letterSpacing: "0.06em", transition: "all 0.15s",
                 }}
               >⬡ STRUCTURE</button>
@@ -529,7 +529,7 @@ export default function PracticeScreen({
                   borderRadius: "4px", cursor: "pointer",
                   background: panelMode === "keyboard" ? "#c792ea15" : "transparent",
                   color: panelMode === "keyboard" ? "#c792ea" : "var(--tx3)",
-                  fontSize: "11px", fontFamily: "'JetBrains Mono', monospace",
+                  fontSize: "11px", fontFamily: "var(--font-jetbrains), monospace",
                   letterSpacing: "0.06em", transition: "all 0.15s",
                 }}
               >⌨ KBD</button>
@@ -543,7 +543,7 @@ export default function PracticeScreen({
                   borderRadius: "4px", cursor: "pointer",
                   background: showLineNumbers ? "#89ddff15" : "transparent",
                   color: showLineNumbers ? "#89ddff" : "var(--tx3)",
-                  fontSize: "11px", fontFamily: "'JetBrains Mono', monospace",
+                  fontSize: "11px", fontFamily: "var(--font-jetbrains), monospace",
                   letterSpacing: "0.06em", transition: "all 0.15s",
                 }}
               ># LINES</button>

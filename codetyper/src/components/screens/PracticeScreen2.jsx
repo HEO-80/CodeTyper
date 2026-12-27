@@ -236,7 +236,7 @@ export default function PracticeScreen({
                   borderRadius: "4px", cursor: "pointer",
                   background: panelMode === "structure" ? `${meta.color}15` : "transparent",
                   color: panelMode === "structure" ? meta.color : "var(--tx3)",
-                  fontSize: "11px", fontFamily: "'JetBrains Mono', monospace",
+                  fontSize: "11px", fontFamily: "var(--font-jetbrains), monospace",
                   letterSpacing: "0.06em", transition: "all 0.15s",
                 }}
               >⬡ STRUCTURE</button>
@@ -248,7 +248,7 @@ export default function PracticeScreen({
                   borderRadius: "4px", cursor: "pointer",
                   background: panelMode === "keyboard" ? "var(--hl-purple-bg)" : "transparent",
                   color: panelMode === "keyboard" ? "var(--hl-purple)" : "var(--tx3)",
-                  fontSize: "11px", fontFamily: "'JetBrains Mono', monospace",
+                  fontSize: "11px", fontFamily: "var(--font-jetbrains), monospace",
                   letterSpacing: "0.06em", transition: "all 0.15s",
                 }}
               >⌨ KBD</button>

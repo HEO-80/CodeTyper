@@ -1,3 +1,5 @@
+export const SITE_URL = "https://codetyper-eight.vercel.app";
+
 // ─── TOKEN COLORS ─────────────────────────────────────────────────────────────
 export const TOKEN_COLORS = {
   keyword:      "var(--c-kw)",

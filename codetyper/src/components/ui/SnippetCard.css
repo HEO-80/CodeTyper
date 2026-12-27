@@ -7,7 +7,7 @@
   border-radius: 8px;
   padding: 16px;
   cursor: pointer;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-jetbrains), monospace;
   transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s, background 0.18s;
 }
 .snippet-card:active {

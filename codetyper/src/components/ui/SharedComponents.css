@@ -19,7 +19,7 @@
   justify-content: space-between;
   padding: 8px 20px;
   border-bottom: 1px solid var(--bd);
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-jetbrains), monospace;
   font-size: 12px;
   gap: 12px;
   flex-wrap: nowrap;
@@ -35,7 +35,7 @@
   color: var(--tx3);
   cursor: pointer;
   font-size: 12px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-jetbrains), monospace;
   white-space: nowrap;
   padding: 4px 0;
   transition: color 0.15s;
@@ -96,7 +96,7 @@
   color: var(--hl-green);
   cursor: pointer;
   font-size: 11px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-jetbrains), monospace;
   letter-spacing: 0.05em;
   white-space: nowrap;
   transition: all 0.15s;
@@ -112,7 +112,7 @@
   background: transparent;
   color: var(--tx3);
   font-size: 11px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-jetbrains), monospace;
   letter-spacing: 0.06em;
   white-space: nowrap;
   transition: all 0.15s;
@@ -131,7 +131,7 @@
   border-radius: 4px;
   cursor: pointer;
   font-size: 11px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-jetbrains), monospace;
   letter-spacing: 0.04em;
   transition: all 0.15s;
 }
@@ -155,7 +155,7 @@
   gap: 32px;
   padding: 16px 24px;
   border-top: 1px solid var(--bd);
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-jetbrains), monospace;
   flex-wrap: wrap;
 }
 

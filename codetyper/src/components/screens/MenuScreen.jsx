@@ -285,9 +285,9 @@ function TerminalSVGIcon() {
 }
 
 const s = {
-  root:        { width: "100%", maxWidth: "820px", margin: "0 auto", padding: "48px 24px", fontFamily: "'JetBrains Mono', monospace", background: "var(--bg)" },
+  root:        { width: "100%", maxWidth: "820px", margin: "0 auto", padding: "48px 24px", fontFamily: "var(--font-jetbrains), monospace", background: "var(--bg)" },
   header:      { marginBottom: "36px", textAlign: "center" },
-  logo:        { fontFamily: "'Syne', sans-serif", fontSize: "36px", fontWeight: "800", marginBottom: "10px", letterSpacing: "-0.02em" },
+  logo:        { fontFamily: "var(--font-syne), sans-serif", fontSize: "36px", fontWeight: "800", marginBottom: "10px", letterSpacing: "-0.02em" },
   logoAccent:  { color: "var(--hl-blue)", marginRight: "8px" },
   logoText:    { color: "var(--tx)" },
   tagline:     { color: "var(--tx3)", fontSize: "14px", letterSpacing: "0.05em" },
