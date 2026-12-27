@@ -9,6 +9,7 @@ import { useIsMobile } from "@/hooks/useIsMobile";
 import { useSpeech, detectSpeechLanguage } from "@/hooks/useSpeech";
 import { useAudio, useEscapeToExit } from "@/components/ui/LayoutClient";
 import { applyTab, computeMetrics, countMarks, setMark } from "@/lib/metrics";
+import { useTypingKeys } from "@/hooks/useTypingKeys";
 import TerminalMode from "@/components/screens/TerminalMode";
 import { KeyboardPanel } from "@/components/ui/KeyboardOverlay";
 import { findTranslation, LANGUAGE_CATEGORIES } from "@/data/snippets/languages/translationLoader";
@@ -287,14 +288,13 @@ export default function PracticeScreen({
     if (lines[currentLine]) speak(lines[currentLine]);
   }, [isSupported, tokens, cursor, rawCode, speak]);
 
-  const handleKeyDown = useCallback((e) => {
+  const handleKey = useCallback((key, e) => {
     if (mode !== "editor") return;
-    if (["Shift", "Control", "Alt", "Meta", "CapsLock", "Escape"].includes(e.key)) return;
     audio?.playKeyClick?.();
-    if (e.key === " " || e.key === "Enter" || e.key === "Tab") e.preventDefault();
+    if (key === " " || key === "Enter" || key === "Tab") e.preventDefault();
     const expected = tokens[cursor];
     if (!expected) return;
-    if (e.key === "Tab") {
+    if (key === "Tab") {
       if (!startTime) setStartTime(Date.now());
       const tab = applyTab(tokens, cursor, marks);
       setMarks(tab.marks);
@@ -303,7 +303,7 @@ export default function PracticeScreen({
       return;
     }
     if (!startTime) setStartTime(Date.now());
-    const typedChar = e.key === "Enter" ? "\n" : e.key;
+    const typedChar = key === "Enter" ? "\n" : key;
     const isMatch = typedChar === expected.char || typedChar === baseLetterFallback(expected.char);
     if (isMatch) {
       const nextMarks = setMark(marks, cursor, "typed");
@@ -317,10 +317,7 @@ export default function PracticeScreen({
     }
   }, [mode, tokens, cursor, marks, startTime, finish, audio]);
 
-  useEffect(() => {
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [handleKeyDown]);
+  useTypingKeys(handleKey);
 
   const lines = [];
   let currentLine = [];

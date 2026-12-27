@@ -10,7 +10,8 @@ const MAX_SKIPPED_RATIO = 0.1;
 export function computeMetrics({ typed, skipped, totalErrors, startTime, endTime }) {
   const seconds = Math.max((endTime - startTime) / 1000, 1);
   const cpm = Math.round((typed / seconds) * 60);
-  const accuracy = typed > 0 ? Math.round((typed / (typed + totalErrors)) * 100) : 0;
+  // Hacia abajo: 100 % solo sin errores
+  const accuracy = typed > 0 ? Math.floor((typed * 100) / (typed + totalErrors)) : 0;
 
   const tooManySkips = skipped > 0 && skipped / (typed + skipped) > MAX_SKIPPED_RATIO;
   const grade =

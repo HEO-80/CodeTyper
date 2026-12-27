@@ -4,11 +4,11 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { tokenize, getTokenColor } from "@/lib/tokenizer";
 import { applyTab, computeMetrics, countMarks, setMark } from "@/lib/metrics";
 import { useEscapeToExit } from "@/components/ui/LayoutClient";
+import { useTypingKeys } from "@/hooks/useTypingKeys";
 import "./TerminalMode.css";
 
 const SCROLL_KEYS = [" ", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "PageUp", "PageDown"];
-const IGNORE_KEYS = ["Shift", "Control", "Alt", "Meta", "CapsLock", "Escape",
-  "F1","F2","F3","F4","F5","F6","F7","F8","F9","F10","F11","F12"];
+const IGNORE_KEYS = ["F1","F2","F3","F4","F5","F6","F7","F8","F9","F10","F11","F12"];
 
 const PROMPTS = {
   javascript: "node >",
@@ -99,17 +99,17 @@ export default function TerminalMode({
     finishRef.current = setTimeout(() => onFinish(result), 400);
   }, [snippet, language, tokens, totalErrors, startTime, onFinish]);
 
-  const handleKeyDown = useCallback((e) => {
-    if (SCROLL_KEYS.includes(e.key)) e.preventDefault();
-    if (IGNORE_KEYS.includes(e.key)) return;
+  const handleKey = useCallback((key, e) => {
+    if (SCROLL_KEYS.includes(key)) e.preventDefault();
+    if (IGNORE_KEYS.includes(key)) return;
 
     const expected = tokens[cursor];
     if (!expected) {
-      if (e.key === "Tab") e.preventDefault();
+      if (key === "Tab") e.preventDefault();
       return;
     }
 
-    if (e.key === "Backspace") {
+    if (key === "Backspace") {
       e.preventDefault();
       if (wrongChar !== null) {
         setWrongChar(null);
@@ -120,7 +120,7 @@ export default function TerminalMode({
       return;
     }
 
-    if (e.key === "Tab") {
+    if (key === "Tab") {
       e.preventDefault();
       if (wrongChar !== null) return;
       if (!startTime) setStartTime(Date.now());
@@ -133,7 +133,7 @@ export default function TerminalMode({
 
     if (!startTime) setStartTime(Date.now());
 
-    const typedChar = e.key === "Enter" ? "\n" : e.key;
+    const typedChar = key === "Enter" ? "\n" : key;
     if (typedChar.length !== 1 && typedChar !== "\n") return;
 
     if (typedChar === expected.char && wrongChar === null) {
@@ -151,10 +151,7 @@ export default function TerminalMode({
     }
   }, [tokens, cursor, marks, wrongChar, startTime, finish]);
 
-  useEffect(() => {
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [handleKeyDown]);
+  useTypingKeys(handleKey);
 
   function getCurrentLineTokens(allTokens, cursorPos) {
     let start = cursorPos;
@@ -280,15 +277,6 @@ export default function TerminalMode({
             {cursor >= activeLineStart + activeLineTokens.length && wrongChar === null && (
               <span className="tm-cursor-end" />
             )}
-
-            {activeLineTokens.slice(cursor - activeLineStart).map(({ char, idx }) => {
-              if (idx < cursor) return null;
-              return (
-                <span key={`ghost-${idx}`} style={{ color: "var(--tx5)", fontWeight: "300" }}>
-                  {char === " " ? "\u00A0" : char}
-                </span>
-              );
-            })}
           </span>
         </div>
 

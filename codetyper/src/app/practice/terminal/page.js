@@ -55,9 +55,9 @@ function TerminalPageInner() {
     const { cpm, accuracy, tooManySkips } = computeMetrics(resultData);
     if (session?.user?.id && !tooManySkips) {
       try {
-        const { snippet, language, tokens, totalErrors, startTime, endTime } = resultData;
+        const { snippet, language, typed, totalErrors, startTime, endTime } = resultData;
         const duration   = Math.round((endTime - startTime) / 1000);
-        const totalChars = tokens.length;
+        const totalChars = typed;
 
         await fetch("/api/stats", {
           method: "POST",
