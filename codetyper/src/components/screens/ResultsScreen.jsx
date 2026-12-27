@@ -3,21 +3,15 @@
 import { useEffect, useRef } from "react";
 import { LANGUAGE_LABELS } from "@/lib/constants";
 import { getNextSnippet } from "@/data/snippets";
+import { computeMetrics } from "@/lib/metrics";
 import "./ResultsScreen.css";
 
 export default function ResultsScreen({ result, onRepeat, onMenu, onNext, hasNext }) {
-  const { tokens, totalErrors, startTime, endTime, snippet, language } = result;
+  const { tokens, totalErrors, skipped, startTime, endTime, snippet, language } = result;
 
   const seconds = (endTime - startTime) / 1000;
-  const cpm = Math.round((tokens.length / seconds) * 60);
-  const accuracy = Math.round(((tokens.length - totalErrors) / tokens.length) * 100);
+  const { cpm, accuracy, grade, tooManySkips } = computeMetrics(result);
   const time = Math.round(seconds);
-
-  const grade =
-    accuracy >= 98 ? "S" :
-    accuracy >= 95 ? "A" :
-    accuracy >= 88 ? "B" :
-    accuracy >= 75 ? "C" : "D";
 
   const gradeColors = {
     S: "var(--hl-yellow)", A: "var(--hl-green)", B: "var(--hl-blue)", C: "var(--hl-orange)", D: "var(--hl-red)",
@@ -87,10 +81,24 @@ export default function ResultsScreen({ result, onRepeat, onMenu, onNext, hasNex
           <div style={styles.langBadge}>
             {LANGUAGE_LABELS[language] || language} · {snippet.title}
           </div>
-          <div style={{ ...styles.grade, color: gradeColor }}>
-            {grade}
-          </div>
-          <p style={styles.gradeMsg}>{gradeMessages[grade]}</p>
+          {grade && (
+            <>
+              <div style={{ ...styles.grade, color: gradeColor }}>
+                {grade}
+              </div>
+              <p style={styles.gradeMsg}>{gradeMessages[grade]}</p>
+            </>
+          )}
+          {skipped > 0 && (
+            <p style={styles.skipMsg}>
+              Completado con {skipped} {skipped === 1 ? "salto" : "saltos"}
+            </p>
+          )}
+          {tooManySkips && (
+            <p style={styles.gradeMsg}>
+              Has saltado más del 10 % del ejercicio: no lleva nota y esta sesión no se guarda.
+            </p>
+          )}
         </div>
 
         {/* Stats */}
@@ -177,6 +185,11 @@ const styles = {
     lineHeight: 1,
     animation: "popIn 0.6s cubic-bezier(0.34,1.56,0.64,1)",
     marginBottom: "12px",
+  },
+  skipMsg: {
+    color: "var(--hl-yellow)",
+    fontSize: "14px",
+    margin: "12px 0",
   },
   gradeMsg: {
     color: "var(--tx2)",

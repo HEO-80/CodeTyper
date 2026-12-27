@@ -7,6 +7,7 @@ import TerminalMode from "@/components/screens/TerminalMode";
 import { CATEGORIES, getSnippets } from "@/data/snippets";
 import { DIFFICULTIES } from "@/lib/constants";
 import { useNav } from "@/components/ui/LayoutClient";
+import { computeMetrics } from "@/lib/metrics";
 import "./terminal.css";
 
 function TerminalPageInner() {
@@ -26,6 +27,8 @@ function TerminalPageInner() {
   const [activeSnippet,      setActiveSnippet]      = useState(null);
   const [finished,           setFinished]           = useState(false);
   const [lastResult,         setLastResult]         = useState(null);
+
+  const lastMetrics = lastResult ? computeMetrics(lastResult) : null;
 
   const currentCategory = CATEGORIES[selectedCategory];
   const difficulties    = selectedCategory === "languages" ? ["b1", "b2", "c1"] : DIFFICULTIES;
@@ -47,14 +50,14 @@ function TerminalPageInner() {
   const handleFinish = async (resultData) => {
     setFinished(true);
     setLastResult(resultData);
+    setActiveSnippet(null); // vuelve al selector, donde se muestra el resultado
 
-    if (session?.user?.id) {
+    const { cpm, accuracy, tooManySkips } = computeMetrics(resultData);
+    if (session?.user?.id && !tooManySkips) {
       try {
         const { snippet, language, tokens, totalErrors, startTime, endTime } = resultData;
         const duration   = Math.round((endTime - startTime) / 1000);
         const totalChars = tokens.length;
-        const cpm        = Math.round((totalChars / Math.max(duration, 1)) * 60);
-        const accuracy   = Math.round(((totalChars - totalErrors) / totalChars) * 100);
 
         await fetch("/api/stats", {
           method: "POST",
@@ -134,13 +137,17 @@ function TerminalPageInner() {
           <span className="tp-result-icon">✓</span>
           <span>snippet completado —</span>
           <span className="tp-result-stat" style={{ color: "var(--hl-blue)" }}>
-            {Math.round((lastResult.tokens.length / Math.max(Math.round((lastResult.endTime - lastResult.startTime) / 1000), 1)) * 60)} CPM
+            {lastMetrics.cpm} CPM
           </span>
           <span className="tp-result-sep">·</span>
           <span className="tp-result-stat" style={{ color: "var(--hl-green)" }}>
-            {Math.round(((lastResult.tokens.length - lastResult.totalErrors) / lastResult.tokens.length) * 100)}% precisión
+            {lastMetrics.accuracy}% precisión
           </span>
-          {session && <span className="tp-result-saved">· guardado ✓</span>}
+          {lastResult.skipped > 0 && (
+            <span>· Completado con {lastResult.skipped} {lastResult.skipped === 1 ? "salto" : "saltos"}</span>
+          )}
+          {lastMetrics.tooManySkips && <span>· más del 10 % saltado: sin nota y no se guarda</span>}
+          {session && !lastMetrics.tooManySkips && <span className="tp-result-saved">· guardado ✓</span>}
         </div>
       )}
 

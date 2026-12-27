@@ -20,8 +20,23 @@ export const TerminalContext = createContext({ open: false, openTerminal: () => 
 export const useTerminal = () => useContext(TerminalContext);
 
 // ── Context para el botón Back del Navbar ────────────────────────────────────
-export const NavContext = createContext({ hasBack: false, setBackAction: () => {}, triggerBack: () => {} });
+export const NavContext = createContext({ hasBack: false, setBackAction: () => {}, triggerBack: () => {}, overlayOpen: false });
 export const useNav = () => useContext(NavContext);
+
+// ── Escape para salir del ejercicio ──────────────────────────────────────────
+// No actúa si la terminal flotante o un panel está abierto. Escucha en fase de
+// captura para decidir antes de que la propia terminal se cierre con Escape.
+export function useEscapeToExit(onExit) {
+  const { overlayOpen } = useNav();
+  useEffect(() => {
+    if (!onExit || overlayOpen) return;
+    const handler = (e) => {
+      if (e.key === "Escape" && !e.isComposing) onExit();
+    };
+    window.addEventListener("keydown", handler, true);
+    return () => window.removeEventListener("keydown", handler, true);
+  }, [onExit, overlayOpen]);
+}
 
 // ── Context para el tema claro/oscuro ────────────────────────────────────────
 export const ThemeContext = createContext({ isDark: true, toggleTheme: () => {} });
@@ -195,9 +210,11 @@ export default function LayoutClient({ children }) {
     backRef.current?.();
   }, []);
 
+  const overlayOpen = terminalOpen || authOpen || settingsOpen || instructionsOpen || audioOpen;
+
   const navCtx = useMemo(
-    () => ({ hasBack, setBackAction, triggerBack }),
-    [hasBack, setBackAction, triggerBack]
+    () => ({ hasBack, setBackAction, triggerBack, overlayOpen }),
+    [hasBack, setBackAction, triggerBack, overlayOpen]
   );
 
   const fetchStats = useCallback(async () => {

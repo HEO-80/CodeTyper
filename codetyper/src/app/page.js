@@ -7,6 +7,7 @@ import PracticeScreen             from "@/components/screens/PracticeScreen";
 import ResultsScreen              from "@/components/screens/ResultsScreen";
 import { useStatsRefresh, useTerminal, useNav } from "@/components/ui/LayoutClient";
 import { getNextSnippet } from "@/data/snippets";
+import { computeMetrics } from "@/lib/metrics";
 
 export default function Home() {
   const { data: session } = useSession();
@@ -36,14 +37,13 @@ export default function Home() {
     setResult(resultData);
     setScreen("results");
 
-    // Guardar stats si está logueado
-    if (session?.user?.id) {
+    // Guardar stats si está logueado y no ha saltado demasiado
+    const { cpm, accuracy, tooManySkips } = computeMetrics(resultData);
+    if (session?.user?.id && !tooManySkips) {
       try {
         const { snippet, language, tokens, totalErrors, startTime, endTime } = resultData;
         const duration   = Math.round((endTime - startTime) / 1000);
         const totalChars = tokens.length;
-        const cpm        = Math.round((totalChars / Math.max(duration, 1)) * 60);
-        const accuracy   = Math.round(((totalChars - totalErrors) / totalChars) * 100);
 
         await fetch("/api/stats", {
           method:  "POST",

@@ -161,6 +161,10 @@ export function BottomBar({ errors, accuracy, elapsed, nextChar, isOnIndent, typ
           </span>
         </div>
       </div>
+
+      <div className="footer-divider" />
+
+      <span className="footer-stat__label">Esc para salir</span>
     </div>
   );
 }

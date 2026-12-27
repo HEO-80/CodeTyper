@@ -7,7 +7,8 @@ import { ProgressBar, TopBar, BottomBar } from "@/components/ui/SharedComponents
 import { useCodeStructure } from "@/hooks/useCodeStructure";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useSpeech, detectSpeechLanguage } from "@/hooks/useSpeech";
-import { useAudio } from "@/components/ui/LayoutClient";
+import { useAudio, useEscapeToExit } from "@/components/ui/LayoutClient";
+import { applyTab, computeMetrics, countMarks, setMark } from "@/lib/metrics";
 import TerminalMode from "@/components/screens/TerminalMode";
 import { KeyboardPanel } from "@/components/ui/KeyboardOverlay";
 import { findTranslation, LANGUAGE_CATEGORIES } from "@/data/snippets/languages/translationLoader";
@@ -120,7 +121,8 @@ export default function PracticeScreen({
   const [tokens, setTokens] = useState([]);
   const [cursor, setCursor] = useState(0);
   const [errors, setErrors] = useState(new Set());
-  const [totalErrors, setTotalErrors] = useState(0);
+  const totalErrors = errors.size;
+  const [marks, setMarks] = useState([]);
   const [errorFlash, setErrorFlash] = useState(false);
   const [startTime, setStartTime] = useState(null);
   const [tick, setTick] = useState(0);
@@ -144,6 +146,7 @@ export default function PracticeScreen({
   const containerRef = useRef(null);
   const scrollAreaRef = useRef(null);
   const timerRef = useRef(null);
+  const finishRef = useRef(null);
   const isMobile = useIsMobile(768);
 
   // "personalizado" no trae una categoría de idioma fiable (el usuario pega
@@ -168,10 +171,12 @@ export default function PracticeScreen({
     setTokens(newTokens);
     setCursor(0);
     setErrors(new Set());
-    setTotalErrors(0);
+    setMarks([]);
     setStartTime(null);
     lastSpokenLine.current = -1;
     clearInterval(timerRef.current);
+    clearTimeout(finishRef.current);
+    finishRef.current = null;
     setTimeout(() => containerRef.current?.focus(), 50);
 
     // Leer la primera línea si dictado está activo
@@ -244,6 +249,11 @@ export default function PracticeScreen({
   // ─── Limpiar el timeout pendiente al desmontar ───────────────────────────
   useEffect(() => () => clearTimeout(speakTimeoutRef.current), []);
 
+  // ─── Si se sale justo tras la última tecla, no abrir los resultados ──────
+  useEffect(() => () => clearTimeout(finishRef.current), []);
+
+  useEscapeToExit(onBack);
+
   // Cursor centering — se mide la posición real del cursor en el DOM en vez
   // de asumir una altura fija por línea, porque ahora las líneas largas
   // envuelven (ver .practice-line-content) y pueden ocupar varias filas.
@@ -259,10 +269,16 @@ export default function PracticeScreen({
     area.scrollTo({ top: Math.max(0, targetScrollTop), behavior: "smooth" });
   }, [cursor]);
 
-  const buildResult = useCallback(() => ({
-    snippet, language, tokens, totalErrors,
-    startTime: startTime || Date.now(), endTime: Date.now(),
-  }), [snippet, language, tokens, totalErrors, startTime]);
+  // Recibe las marcas ya actualizadas para que la última tecla también cuente.
+  const finish = useCallback((finalMarks) => {
+    clearInterval(timerRef.current);
+    const endTime = Date.now();
+    const result = {
+      snippet, language, tokens, totalErrors, ...countMarks(finalMarks),
+      startTime: startTime || endTime, endTime,
+    };
+    finishRef.current = setTimeout(() => onFinish(result), 300);
+  }, [snippet, language, tokens, totalErrors, startTime, onFinish]);
 
   const repeatCurrentLine = useCallback(() => {
     if (!isSupported || tokens.length === 0) return;
@@ -280,31 +296,26 @@ export default function PracticeScreen({
     if (!expected) return;
     if (e.key === "Tab") {
       if (!startTime) setStartTime(Date.now());
-      setCursor((prev) => {
-        let next = prev;
-        while (next < tokens.length && tokens[next].char === " ") next++;
-        if (next === prev) next = prev + 1;
-        if (next >= tokens.length) { clearInterval(timerRef.current); setTimeout(() => onFinish(buildResult()), 300); }
-        return next;
-      });
+      const tab = applyTab(tokens, cursor, marks);
+      setMarks(tab.marks);
+      setCursor(tab.next);
+      if (tab.next >= tokens.length) finish(tab.marks);
       return;
     }
     if (!startTime) setStartTime(Date.now());
     const typedChar = e.key === "Enter" ? "\n" : e.key;
     const isMatch = typedChar === expected.char || typedChar === baseLetterFallback(expected.char);
     if (isMatch) {
-      setCursor((prev) => {
-        const next = prev + 1;
-        if (next >= tokens.length) { clearInterval(timerRef.current); setTimeout(() => onFinish(buildResult()), 300); }
-        return next;
-      });
+      const nextMarks = setMark(marks, cursor, "typed");
+      setMarks(nextMarks);
+      setCursor(cursor + 1);
+      if (cursor + 1 >= tokens.length) finish(nextMarks);
     } else if (typedChar.length === 1 || typedChar === "\n") {
-      setTotalErrors(p => p + 1);
       setErrors(prev => new Set([...prev, cursor]));
       setErrorFlash(true);
       setTimeout(() => setErrorFlash(false), 150);
     }
-  }, [mode, tokens, cursor, startTime, buildResult, onFinish, audio]);
+  }, [mode, tokens, cursor, marks, startTime, finish, audio]);
 
   useEffect(() => {
     window.addEventListener("keydown", handleKeyDown);
@@ -366,7 +377,10 @@ export default function PracticeScreen({
   };
 
   const elapsed = startTime ? Math.round((Date.now() - startTime) / 1000) : 0;
-  const accuracy = cursor > 0 ? Math.round(((cursor - totalErrors) / cursor) * 100) : 100;
+  const counts = countMarks(marks);
+  const accuracy = counts.typed + totalErrors > 0
+    ? computeMetrics({ ...counts, totalErrors, startTime, endTime: Date.now() }).accuracy
+    : 100;
   const currentToken = tokens[cursor];
   const isOnIndent = currentToken?.char === " " && cursor > 0 && tokens[cursor - 1]?.char === "\n";
 

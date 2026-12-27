@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import { tokenize, getTokenColor } from "@/lib/tokenizer";
+import { applyTab, computeMetrics, countMarks, setMark } from "@/lib/metrics";
+import { useEscapeToExit } from "@/components/ui/LayoutClient";
 import "./TerminalMode.css";
 
 const SCROLL_KEYS = [" ", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "PageUp", "PageDown"];
@@ -36,7 +38,8 @@ export default function TerminalMode({
   const [tokens,      setTokens]      = useState([]);
   const [cursor,      setCursor]      = useState(0);
   const [wrongChar,   setWrongChar]   = useState(null);
-  const [totalErrors, setTotalErrors] = useState(0);
+  const [errors,      setErrors]      = useState(new Set());
+  const [marks,       setMarks]       = useState([]);
   const [startTime,   setStartTime]   = useState(null);
   const [tick,        setTick]        = useState(0);
   const [lines,       setLines]       = useState([]);
@@ -44,6 +47,12 @@ export default function TerminalMode({
   const containerRef = useRef(null);
   const bottomRef    = useRef(null);
   const timerRef     = useRef(null);
+  const finishRef    = useRef(null);
+
+  const totalErrors = errors.size;
+
+  // Embebida en PracticeScreen, es esa pantalla la que gestiona Escape
+  useEscapeToExit(embedded ? null : onBack);
 
   const prompt = PROMPTS[language] || ">";
 
@@ -54,10 +63,13 @@ export default function TerminalMode({
     setTokens(t.slice(0, end));
     setCursor(0);
     setWrongChar(null);
-    setTotalErrors(0);
+    setErrors(new Set());
+    setMarks([]);
     setStartTime(null);
     setLines([]);
     clearInterval(timerRef.current);
+    clearTimeout(finishRef.current);
+    finishRef.current = null;
     setTimeout(() => containerRef.current?.focus(), 80);
   }, [snippet, language]);
 
@@ -72,29 +84,38 @@ export default function TerminalMode({
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [lines, cursor]);
 
-  const buildResult = useCallback(() => ({
-    snippet, language, tokens, totalErrors,
-    startTime: startTime || Date.now(),
-    endTime: Date.now(),
-  }), [snippet, language, tokens, totalErrors, startTime]);
+  // Si se sale justo tras la última tecla, no dar el ejercicio por terminado
+  useEffect(() => () => clearTimeout(finishRef.current), []);
 
-  const finish = useCallback(() => {
+  // Recibe las marcas ya actualizadas para que la última tecla también cuente
+  const finish = useCallback((finalMarks) => {
     clearInterval(timerRef.current);
-    setTimeout(() => onFinish(buildResult()), 400);
-  }, [buildResult, onFinish]);
+    const endTime = Date.now();
+    const result = {
+      snippet, language, tokens, totalErrors, ...countMarks(finalMarks),
+      startTime: startTime || endTime,
+      endTime,
+    };
+    finishRef.current = setTimeout(() => onFinish(result), 400);
+  }, [snippet, language, tokens, totalErrors, startTime, onFinish]);
 
   const handleKeyDown = useCallback((e) => {
     if (SCROLL_KEYS.includes(e.key)) e.preventDefault();
     if (IGNORE_KEYS.includes(e.key)) return;
 
     const expected = tokens[cursor];
+    if (!expected) {
+      if (e.key === "Tab") e.preventDefault();
+      return;
+    }
 
     if (e.key === "Backspace") {
       e.preventDefault();
       if (wrongChar !== null) {
         setWrongChar(null);
       } else if (cursor > 0 && tokens[cursor - 1]?.char !== "\n") {
-        setCursor((p) => p - 1);
+        setMarks(setMark(marks, cursor - 1, undefined));
+        setCursor(cursor - 1);
       }
       return;
     }
@@ -103,37 +124,32 @@ export default function TerminalMode({
       e.preventDefault();
       if (wrongChar !== null) return;
       if (!startTime) setStartTime(Date.now());
-      setCursor((prev) => {
-        let next = prev;
-        while (next < tokens.length && tokens[next].char === " ") next++;
-        if (next === prev) next = prev + 1;
-        if (next >= tokens.length) finish();
-        return Math.min(next, tokens.length);
-      });
+      const tab = applyTab(tokens, cursor, marks);
+      setMarks(tab.marks);
+      setCursor(tab.next);
+      if (tab.next >= tokens.length) finish(tab.marks);
       return;
     }
 
-    if (!expected) return;
     if (!startTime) setStartTime(Date.now());
 
     const typedChar = e.key === "Enter" ? "\n" : e.key;
     if (typedChar.length !== 1 && typedChar !== "\n") return;
 
     if (typedChar === expected.char && wrongChar === null) {
-      setCursor((prev) => {
-        const next = prev + 1;
-        if (typedChar === "\n") {
-          const lineTokens = getCurrentLineTokens(tokens, prev);
-          setLines((old) => [...old, lineTokens]);
-        }
-        if (next >= tokens.length) finish();
-        return next;
-      });
+      const nextMarks = setMark(marks, cursor, "typed");
+      setMarks(nextMarks);
+      setCursor(cursor + 1);
+      if (typedChar === "\n") {
+        const lineTokens = getCurrentLineTokens(tokens, cursor);
+        setLines((old) => [...old, lineTokens]);
+      }
+      if (cursor + 1 >= tokens.length) finish(nextMarks);
     } else {
-      if (wrongChar === null) setTotalErrors((p) => p + 1);
+      setErrors((prev) => new Set(prev).add(cursor));
       setWrongChar(typedChar);
     }
-  }, [tokens, cursor, wrongChar, startTime, finish]);
+  }, [tokens, cursor, marks, wrongChar, startTime, finish]);
 
   useEffect(() => {
     window.addEventListener("keydown", handleKeyDown);
@@ -163,7 +179,10 @@ export default function TerminalMode({
   }
 
   const elapsed  = startTime ? Math.round((Date.now() - startTime) / 1000) : 0;
-  const accuracy = cursor > 0 ? Math.round(((cursor - totalErrors) / cursor) * 100) : 100;
+  const counts   = countMarks(marks);
+  const accuracy = counts.typed + totalErrors > 0
+    ? computeMetrics({ ...counts, totalErrors, startTime, endTime: Date.now() }).accuracy
+    : 100;
   const progress = tokens.length > 0 ? Math.round((cursor / tokens.length) * 100) : 0;
 
   return (
@@ -302,7 +321,7 @@ export default function TerminalMode({
           }
         </span>
         <span className="tm-status-right">
-          ln {lines.length + 1} · col {cursor - activeLineStart + 1}
+          <span style={{ color: "var(--tx2)" }}>Esc para salir</span> · ln {lines.length + 1} · col {cursor - activeLineStart + 1}
         </span>
       </div>
     </div>
